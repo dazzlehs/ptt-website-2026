@@ -516,3 +516,35 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent,#1AB1E7);
   *,*::before,*::after{transition-duration:.01ms !important}
   html{scroll-behavior:auto}
 }
+
+/* ============ MOURNING POPUP ============ */
+.mourning-popup {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.8);
+  animation: mourning-fade 0.3s ease;
+}
+.mourning-popup[hidden] { display: none; }
+.mourning-popup-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  max-height: 100%;
+}
+.mourning-popup-img {
+  display: block;
+  width: auto; height: auto;
+  max-width: min(92vw, 560px);
+  max-height: calc(100vh - 100px);
+  max-height: calc(100dvh - 100px);
+  border-radius: 6px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+.mourning-popup-close {
+  font: inherit; font-size: 16px; font-weight: 500;
+  color: #fff; background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 999px;
+  padding: 10px 32px; cursor: pointer;
+  transition: background 0.2s;
+}
+.mourning-popup-close:hover, .mourning-popup-close:focus-visible { background: rgba(255, 255, 255, 0.22); }
+@keyframes mourning-fade { from { opacity: 0; } to { opacity: 1; } }
