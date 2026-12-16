@@ -262,3 +262,16 @@
     }
   }
 })();
+
+// Mourning popup: shown on every page load; closes on backdrop click, the button, or Esc.
+function closeMourningPopup() {
+  const el = document.getElementById('mourning-popup');
+  if (el) el.hidden = true;
+  document.documentElement.style.overflow = '';
+}
+(function () {
+  const el = document.getElementById('mourning-popup');
+  if (!el) return;
+  document.documentElement.style.overflow = 'hidden';
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.hidden) closeMourningPopup(); });
+})();
