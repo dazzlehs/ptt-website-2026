@@ -150,7 +150,7 @@
   }
   $('oem-brand').addEventListener('input', drawLabel);
 
-  // The visitor's logo replaces the diamond. It is read straight from their
+  // The visitor's logo replaces the "?". It is read straight from their
   // device through an object URL and never uploaded or added to the quote form.
   var logoInput = $('oem-logo');
   var logoURL = null;
@@ -196,17 +196,17 @@
   function paint(name, value) {
     if (name === 'label') {
       studio.classList.toggle('no-band', value === 'none');
-      // without bands the diamond keeps the last colour picked
+      // without bands the "?" keeps the last colour picked
       if (value === 'none') value = colours.label || '#1AB1E7';
     }
     colours[name] = value;
     studio.style.setProperty('--' + name, value);
     var bg = colours['label-bg'], band = colours.label;
     if (!bg || !band) return;
-    // keep the name and the diamond readable on whatever background is chosen
+    // keep the name and the "?" readable on whatever background is chosen
     var ink = contrast('#06263F', bg) >= contrast('#FFFFFF', bg) ? '#06263F' : '#FFFFFF';
     studio.style.setProperty('--label-ink', ink);
-    studio.style.setProperty('--label-mark', contrast(band, bg) < 1.5 ? ink : band);
+    studio.style.setProperty('--label-mark', contrast(band, bg) < 2.2 ? ink : band);
   }
   document.querySelectorAll('.oem-colors').forEach(function (set) {
     var name = set.getAttribute('data-var');

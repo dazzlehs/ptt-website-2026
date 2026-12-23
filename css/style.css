@@ -227,6 +227,7 @@ button{cursor:pointer}
 .label-fill{fill:var(--label)}
 .label-bg{fill:var(--label-bg)}
 .label-mark{fill:var(--label-mark)}
+.label-empty{fill:none;stroke:var(--label-mark);transition:stroke .25s}
 .cap-fill{fill:var(--cap)}
 .label-text{fill:var(--label-ink);font-family:var(--display);font-weight:700}
 .oem-controls{display:grid;gap:20px}
@@ -241,7 +242,7 @@ button{cursor:pointer}
 .oem-logo .oem-meta{margin-top:8px;line-height:1.55}
 .label-logo{display:none}
 .has-logo .label-logo{display:inline}
-.has-logo .label-gem,.logo-only .label-text{display:none}
+.has-logo .label-empty,.logo-only .label-text{display:none}
 .oem-colors{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);position:relative;max-width:312px;display:grid;grid-template-columns:repeat(7,minmax(0,42px));gap:0 3px}
 /* floated so browsers lay the legend out as an ordinary grid row */
 .oem-colors legend{float:left;grid-column:1/-1}
