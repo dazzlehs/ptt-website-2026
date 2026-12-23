@@ -249,7 +249,7 @@
     var scene = $('hero-scene');
     var hero = $('home');
     var img = scene.querySelector('img');
-    var HORIZON = 0.715;            // waterline, as a fraction of the photo height
+    var HORIZON = 0.755;            // waterline, as a fraction of the photo height
     var W = 256, H = 72;            // height field covers the photo below HORIZON
     var a = new Float32Array(W * H), b = new Float32Array(W * H);
     var pix = new Uint8Array(W * H * 4);
@@ -262,7 +262,7 @@
       'void main(){vec2 u=crop.xy+v*crop.zw;float d=(u.y-hz)/(1.-hz);vec2 o=vec2(0.);float s=0.;' +
       'if(d>0.){vec4 w=texture2D(wave,vec2(u.x,d));o=(w.rg-.5019608);' +
       // keep the bottle itself still
-      'float bx=smoothstep(.645,.665,u.x)*(1.-smoothstep(.895,.915,u.x))*(1.-smoothstep(.925,.955,u.y));' +
+      'float bx=smoothstep(.694,.712,u.x)*(1.-smoothstep(.910,.927,u.x))*(1.-smoothstep(.935,.961,u.y));' +
       'float k=smoothstep(0.,.12,d)*(1.-bx);o*=k;s=clamp(o.x*.4+o.y*.6,-.035,.2);}' +
       'vec3 c=texture2D(photo,u+o*vec2(.045,.07)).rgb;gl_FragColor=vec4(c+s*vec3(.75,.95,1.),1.);}';
     function shader(type, src) {
@@ -295,14 +295,14 @@
     var uCrop = gl.getUniformLocation(prog, 'crop');
     var crop = [0, 0, 1, 1];
 
-    // same framing as object-fit:cover; object-position:100% 50%
+    // same framing as object-fit:cover; object-position:100% 30%
     function size() {
       var w = scene.clientWidth, h = scene.clientHeight;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = w * dpr; canvas.height = h * dpr;
       var s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       var cw = w / (img.naturalWidth * s), ch = h / (img.naturalHeight * s);
-      crop = [1 - cw, (1 - ch) / 2, cw, ch];
+      crop = [1 - cw, (1 - ch) * 0.3, cw, ch];
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform4fv(uCrop, crop);
       draw();
