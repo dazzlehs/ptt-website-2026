@@ -219,7 +219,7 @@ collections:
             - { name: zh, label: "中文", widget: string, required: true }
             - { name: ja, label: "日本語", widget: string, required: true }
         - name: "06"
-          label: "ปีประสบการณ์"
+          label: "ปีนับแต่ก่อตั้ง"
           widget: object
           collapsed: true
           fields:
@@ -1015,6 +1015,7 @@ collections:
               - { name: en, label: "English", widget: string, required: true }
               - { name: zh, label: "中文", widget: string, required: true }
               - { name: ja, label: "日本語", widget: string, required: true }
+          - { name: hide_place, label: "ซ่อนชื่อสถานที่ในรายการหน้าแรก", widget: boolean, required: false }
           - { name: title, label: "Title (แสดงใน Google ~60 ตัวอักษร)", widget: string, required: true }
           - { name: description, label: "Meta description (~150 ตัวอักษร)", widget: text, required: true }
           - { name: h1, label: "หัวข้อหลัก (H1)", widget: string, required: true }
@@ -1034,6 +1035,42 @@ collections:
       file: "content/oem.json"
       format: json
       fields:
+        - name: "31"
+          label: "ปุ่มใส่โลโก้"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "32"
+          label: "ปุ่มเอาโลโก้ออก"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "33"
+          label: "หมายเหตุเรื่องโลโก้"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "34"
+          label: "ข้อความเมื่อเปิดไฟล์โลโก้ไม่ได้"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
         - name: "28"
           label: "ช่องลองพิมพ์ชื่อแบรนด์"
           widget: object

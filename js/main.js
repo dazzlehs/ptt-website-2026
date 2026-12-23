@@ -134,6 +134,14 @@
   function drawLabel() {
     var input = $('oem-brand');
     var name = input.value.trim() || input.placeholder;
+    // a logo with no typed name takes the whole label
+    var alone = !!logoURL && !input.value.trim();
+    $('oem-bottles').classList.toggle('has-logo', !!logoURL);
+    $('oem-bottles').classList.toggle('logo-only', alone);
+    document.querySelectorAll('.label-logo').forEach(function (im) {
+      im.setAttribute('height', alone ? 34 : 19);
+      im.setAttribute('y', alone ? 87.5 : 85.5);
+    });
     document.querySelectorAll('.label-text').forEach(function (t) {
       t.textContent = name;
       t.setAttribute('font-size', 9);
@@ -142,6 +150,35 @@
     });
   }
   $('oem-brand').addEventListener('input', drawLabel);
+
+  // The visitor's logo replaces the diamond. It is read straight from their
+  // device through an object URL and never uploaded or added to the quote form.
+  var logoInput = $('oem-logo');
+  var logoURL = null;
+  function showLogo(url) {
+    if (logoURL) URL.revokeObjectURL(logoURL);
+    logoURL = url;
+    document.querySelectorAll('.label-logo').forEach(function (im) {
+      if (url) im.setAttribute('href', url);
+      else im.removeAttribute('href');
+    });
+    $('oem-logo-remove').hidden = !url;
+    drawLabel();
+  }
+  logoInput.addEventListener('change', function () {
+    var file = logoInput.files[0];
+    logoInput.value = '';           // so picking the same file again still fires
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var probe = new Image();
+    probe.onload = function () { $('oem-logo-error').hidden = true; showLogo(url); };
+    probe.onerror = function () { URL.revokeObjectURL(url); $('oem-logo-error').hidden = false; };
+    probe.src = url;
+  });
+  $('oem-logo-remove').addEventListener('click', function () {
+    showLogo(null);
+    logoInput.focus();
+  });
   document.querySelectorAll('[name="oem-color"]').forEach(function (r) {
     r.addEventListener('change', function () {
       document.querySelector('.oem-studio').style.setProperty('--label', r.value);
@@ -212,7 +249,7 @@
     var scene = $('hero-scene');
     var hero = $('home');
     var img = scene.querySelector('img');
-    var HORIZON = 0.715;            // waterline, as a fraction of the photo height
+    var HORIZON = 0.728;            // waterline, as a fraction of the photo height
     var W = 256, H = 72;            // height field covers the photo below HORIZON
     var a = new Float32Array(W * H), b = new Float32Array(W * H);
     var pix = new Uint8Array(W * H * 4);
@@ -225,7 +262,7 @@
       'void main(){vec2 u=crop.xy+v*crop.zw;float d=(u.y-hz)/(1.-hz);vec2 o=vec2(0.);float s=0.;' +
       'if(d>0.){vec4 w=texture2D(wave,vec2(u.x,d));o=(w.rg-.5019608);' +
       // keep the bottle itself still
-      'float bx=smoothstep(.645,.665,u.x)*(1.-smoothstep(.895,.915,u.x))*(1.-smoothstep(.925,.955,u.y));' +
+      'float bx=smoothstep(.660,.680,u.x)*(1.-smoothstep(.900,.919,u.x))*(1.-smoothstep(.928,.957,u.y));' +
       'float k=smoothstep(0.,.12,d)*(1.-bx);o*=k;s=clamp(o.x*.4+o.y*.6,-.035,.2);}' +
       'vec3 c=texture2D(photo,u+o*vec2(.045,.07)).rgb;gl_FragColor=vec4(c+s*vec3(.75,.95,1.),1.);}';
     function shader(type, src) {
@@ -258,14 +295,14 @@
     var uCrop = gl.getUniformLocation(prog, 'crop');
     var crop = [0, 0, 1, 1];
 
-    // same framing as object-fit:cover; object-position:100% 50%
+    // same framing as object-fit:cover; object-position:100% 25%
     function size() {
       var w = scene.clientWidth, h = scene.clientHeight;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = w * dpr; canvas.height = h * dpr;
       var s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       var cw = w / (img.naturalWidth * s), ch = h / (img.naturalHeight * s);
-      crop = [1 - cw, (1 - ch) / 2, cw, ch];
+      crop = [1 - cw, (1 - ch) * 0.25, cw, ch];
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform4fv(uCrop, crop);
       draw();

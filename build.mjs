@@ -71,7 +71,8 @@ function renderGroup(key) {
 // {{#each products.sizes}} ... {{/each}} repeats its body once per list item.
 // Inside the body: {{it.field}} is an escaped plain value, {{t.field}} is a
 // translatable { th, en, zh, ja } object, and {{@n}} is the 1-based position
-// zero-padded to two digits.
+// zero-padded to two digits. {{#unless field}}...{{/unless}} drops its body when
+// the item's (optional) field is true.
 function renderEach(listPath, body) {
   const [section, key] = listPath.split('.');
   const items = data[section]?.[key];
@@ -79,6 +80,7 @@ function renderEach(listPath, body) {
   return items
     .map((item, i) =>
       body
+        .replace(/\{\{#unless ([\w-]+)\}\}([\s\S]*?)\{\{\/unless\}\}/g, (_, f, inner) => (item[f] ? '' : inner))
         .replace(/\{\{@n\}\}/g, String(i + 1).padStart(2, '0'))
         .replace(/\{\{t\.([\w-]+)\}\}/g, (_, f) => {
           if (!item[f]) throw new Error(`build: ${listPath}[${i}] is missing "${f}"`);
