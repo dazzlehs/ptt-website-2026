@@ -1090,7 +1090,34 @@ collections:
             - { name: zh, label: "中文", widget: string, required: true }
             - { name: ja, label: "日本語", widget: string, required: true }
         - name: "30"
-          label: "สีฉลาก"
+          label: "หัวข้อเลือกสีแถบฉลาก"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "35"
+          label: "หัวข้อเลือกสีพื้นฉลาก"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "36"
+          label: "หัวข้อเลือกสีฝา"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "37"
+          label: "ตัวเลือกไม่มีแถบ"
           widget: object
           collapsed: true
           fields:
@@ -1450,7 +1477,6 @@ collections:
           collapsed: true
           fields:
             - { name: volume, label: "ขนาด (มล.)", widget: string }
-            - { name: height, label: "ความสูงรูป (s/l)", widget: select, options: [s, l] }
     - name: faq
       label: "คำถามที่พบบ่อย (หน้าแรก)"
       file: "content/faq.json"

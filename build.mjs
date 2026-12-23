@@ -31,16 +31,53 @@ for (const f of fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsW
   }
 }
 
+// PET bottles are drawn from src/bottles.json: outlines, label position and height
+// traced from photos of the real 350, 600 and 1500 ml bottles (body = 44 units wide).
+// A size that was never traced borrows the nearest shape, scaled to its volume.
+const BOTTLES = JSON.parse(read('src/bottles.json'));
+function bottle(ml) {
+  const near = Object.keys(BOTTLES).reduce((a, b) => (Math.abs(Math.log(b / ml)) < Math.abs(Math.log(a / ml)) ? b : a));
+  const b = BOTTLES[near];
+  const [capR, capH] = b.cap;
+  const [labelY, labelH] = b.label;
+  const end = +(labelY + labelH).toFixed(1);
+  const box = (r, y, h, rx) => `M${30 - r + rx} ${y}h${2 * (r - rx)}q${rx} 0 ${rx} ${rx}v${+(h - rx).toFixed(1)}h${-2 * r}v${-+(h - rx).toFixed(1)}q0 ${-rx} ${rx} ${-rx}z`;
+  return {
+    ...b, labelY, labelH,
+    cm: +(b.cm * Math.cbrt(ml / near)).toFixed(1),
+    box: `5 0 50 ${Math.ceil(b.height + 1)}`,
+    capPath: box(capR, 0, capH, 1.5),
+    capLines: [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75].map((x) => `M${+(30 + x * capR).toFixed(1)} 2v${+(capH - 4).toFixed(1)}`).join(''),
+    bands: `M8.6 ${labelY}h42.8v1.7H8.6zM8.6 ${+(end - 1.7).toFixed(1)}h42.8v1.7H8.6z`,
+    // label artwork is laid out around (30, 0) for a label 24 units high
+    fit: `translate(30 ${+(labelY + labelH / 2).toFixed(1)}) scale(${+(labelH / 24).toFixed(2)}) translate(-30 0)`,
+  };
+}
+
 // The pack-size shelf draws every size to one scale, so each gets a drawing and a
-// height in cm: cups are squat, bottles grow with the cube root of their volume.
+// height in cm.
+let bottleSymbols = '';
 for (const s of data.products?.sizes || []) {
   const ml = parseFloat(String(s.volume).replace(/,/g, '')) * (/^l/i.test(s.unit) ? 1000 : 1);
-  s.art = ml < 300 ? 'cup' : ml > 6000 ? 'gallon' : 'bottle';
-  s.box = { cup: '0 0 70 85', bottle: '0 0 60 170', gallon: '0 0 270 490' }[s.art];
-  s.cm = s.art === 'cup' ? 8.5 : s.art === 'gallon' ? 49 : +(2.45 * Math.cbrt(ml)).toFixed(1);
+  if (ml >= 300 && ml <= 6000) {
+    const b = bottle(ml);
+    Object.assign(s, { art: `bottle-${ml}`, box: b.box, cm: b.cm });
+    bottleSymbols += `<symbol id="pack-bottle-${ml}" viewBox="${b.box}">` +
+      `<path d="${b.body}" fill="url(#pk-body)" stroke="#6DB9E6" stroke-width=".8"/><path d="${b.ribs}" fill="none" stroke="#4FA6DA" opacity=".6"/>` +
+      `<path d="${b.shine}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>` +
+      `<path d="${b.capPath}" fill="url(#pk-cap)"/>` +
+      `<rect x="8.6" y="${b.labelY}" width="42.8" height="${b.labelH}" fill="#fff"/><path d="${b.bands}" fill="#1AB1E7"/>` +
+      `<g transform="${b.fit}"><path d="M25-8h10l3.500 4L30 5l-8.500-9z" fill="#1AB1E7"/><path d="M20 6.500h20v1.800H20z" fill="#06263F" opacity=".6"/></g></symbol>`;
+    continue;
+  }
+  s.art = ml < 300 ? 'cup' : 'gallon';
+  s.box = { cup: '0 0 70 85', gallon: '0 0 270 490' }[s.art];
+  s.cm = s.art === 'cup' ? 8.5 : 49;
 }
 (data.process?.items || []).forEach((s, i) => { s.n = i + 1; });
-for (const s of data.oem?.bottles || []) s.brand = data.oem['29'].th;
+for (const s of data.oem?.bottles || []) {
+  Object.assign(s, bottle(parseFloat(s.volume)), { brand: data.oem['29'].th });
+}
 
 const escapeHTML = (v) =>
   String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -121,7 +158,7 @@ function renderThai(key) {
 
 function render(template, label) {
   const out = versionAssets(template)
-    .replace('{{PACKS}}', () => read('src/packs.svg'))
+    .replace('{{PACKS}}', () => read('src/packs.svg').replace('</defs>', () => `${bottleSymbols}</defs>`))
     .replace(/\{\{a:([\w.]+)\}\}/g, (_, key) => renderAttrs(key))
     .replace(/\{\{th:([\w.]+)\}\}/g, (_, key) => renderThai(key))
     .replace(/\{\{#each ([\w.]+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, listPath, body) => renderEach(listPath, body))
