@@ -261,18 +261,18 @@
           {{#th}}<a class="more-link" href="/gallon/">{{page.gallon.link}}</a>{{/th}}
         </div>
       </div>
-      <!-- Every pack size on one shelf, drawn to the same scale (heights set in build.mjs) -->
+      <!-- Every pack size on one shelf, shown at the same scale (heights set in build.mjs) -->
       <ul class="shelf">
         {{#each products.sizes}}
         <li class="shelf-item">
-          <svg class="shelf-art shelf-{{it.art}}" style="--cm:{{it.cm}}" viewBox="{{it.box}}" aria-hidden="true"><use href="#pack-{{it.art}}"></use></svg>
+          <img class="shelf-art" style="--cm:{{it.cm}}" src="/assets/pack-{{it.art}}.webp" width="{{it.w}}" height="{{it.h}}" alt="" loading="lazy">
           <span class="shelf-vol">{{it.volume}} <small>{{it.unit}}</small></span>
           <span class="shelf-name">{{t.name}}</span>
           <span class="shelf-pack">{{t.pack}}</span>
         </li>
         {{/each}}
         <li class="shelf-item">
-          <svg class="shelf-art shelf-gallon" style="--cm:49" viewBox="0 0 270 490" aria-hidden="true"><use href="#pack-gallon"></use></svg>
+          <img class="shelf-art" style="--cm:49.0" src="/assets/pack-18900.webp" width="510" height="980" alt="" loading="lazy">
           <span class="shelf-vol">18.9 <small>L</small></span>
           <span class="shelf-name">{{t:products.04}}</span>
         </li>
@@ -625,7 +625,6 @@
     <img id="lightbox-img" alt="">
   </dialog>
 
-{{PACKS}}
 </div>
 <script src="/js/main.js"></script>
 </body>
