@@ -65,7 +65,7 @@ button{cursor:pointer}
 .side-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,96px);align-items:start}
 .side-head{position:sticky;top:120px}
 .side-head .body-lg{margin-top:20px}
-.side-head .h2{font-size:clamp(31px,3.4vw,48px)}
+.side-head .h2{font-size:clamp(31px,3.3vw,45px);max-width:10.8em}
 
 /* ---- buttons ---- */
 .btn{--c:9px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;background:var(--ruby);color:#fff;font:600 17px/1.2 var(--text);padding:16px 26px;clip-path:var(--cut);transition:background-color .2s,transform .2s var(--ease)}
