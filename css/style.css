@@ -65,6 +65,7 @@ button{cursor:pointer}
 .side-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,96px);align-items:start}
 .side-head{position:sticky;top:120px}
 .side-head .body-lg{margin-top:20px}
+.side-head .h2{font-size:clamp(31px,3.4vw,48px)}
 
 /* ---- buttons ---- */
 .btn{--c:9px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;background:var(--ruby);color:#fff;font:600 17px/1.2 var(--text);padding:16px 26px;clip-path:var(--cut);transition:background-color .2s,transform .2s var(--ease)}
@@ -277,7 +278,7 @@ button{cursor:pointer}
 .section-deep .btn:focus-visible{box-shadow:inset 0 0 0 3px var(--ruby),inset 0 0 0 6px #fff}
 
 /* ---- service areas ---- */
-.areas-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;padding:17px 0;border-bottom:1px solid var(--line);color:var(--ink);transition:padding .3s var(--ease),background-color .3s}
+.areas-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;align-content:center;min-height:96px;padding:17px 0;border-bottom:1px solid var(--line);color:var(--ink);transition:padding .3s var(--ease),background-color .3s}
 .areas-list li:first-child a{border-top:1px solid var(--line)}
 .areas-list a:hover{text-decoration:none;background:var(--sky);padding-inline:20px}
 .area-name{font:700 clamp(20px,1.9vw,26px)/1.4 var(--display)}
@@ -429,7 +430,7 @@ button{cursor:pointer}
   .shelf-name{font-size:15.5px}
   .shelf-pack{font-size:14px;padding-inline:2px}
   .section{padding-block:64px}
-  .h2,.contact .h2{font-size:clamp(26px,7.8vw,31px)}
+  .h2,.contact .h2,.side-head .h2{font-size:clamp(26px,7.8vw,31px)}
   .section-flush{padding-top:0}
   .process-step{padding:0 0 30px 58px}
   .process-photo{aspect-ratio:16/9;object-fit:cover;margin-bottom:10px;--c:14px}

@@ -1015,6 +1015,7 @@ collections:
               - { name: en, label: "English", widget: string, required: true }
               - { name: zh, label: "中文", widget: string, required: true }
               - { name: ja, label: "日本語", widget: string, required: true }
+          - { name: hide_place, label: "ซ่อนชื่อสถานที่ในรายการหน้าแรก", widget: boolean, required: false }
           - { name: title, label: "Title (แสดงใน Google ~60 ตัวอักษร)", widget: string, required: true }
           - { name: description, label: "Meta description (~150 ตัวอักษร)", widget: text, required: true }
           - { name: h1, label: "หัวข้อหลัก (H1)", widget: string, required: true }

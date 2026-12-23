@@ -466,7 +466,7 @@
         {{#each areas.items}}
         <li><a href="/area/{{it.slug}}/">
           <span class="area-name">{{t.name}}</span>
-          <span class="area-place">{{t.place}}</span>
+          {{#unless hide_place}}<span class="area-place">{{t.place}}</span>{{/unless}}
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
         </a></li>
         {{/each}}
