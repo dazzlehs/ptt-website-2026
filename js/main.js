@@ -112,6 +112,30 @@
   box.addEventListener('click', function (e) { if (e.target.id !== 'lightbox-img') box.close(); });
 
   // ---- OEM label preview ----
+  // Sets the name along the label's curve one letter at a time, each together with
+  // its vowels and tone marks. Not an SVG <textPath>: Safari drops the letters that
+  // overrun the path, leaves them out when measuring, and misplaces Thai marks.
+  var ruler = document.createElement('canvas').getContext('2d');
+  function curveText(g, name) {
+    var css = getComputedStyle(g);
+    ruler.font = css.fontWeight + ' 100px ' + css.fontFamily;
+    function width(s) { return ruler.measureText(s).width / 100; }   // at font-size 1
+    var arc = $('oem-arc'), middle = arc.getTotalLength() / 2, total = width(name);
+    var size = Math.min(8, 38 / total);
+    g.setAttribute('font-size', size.toFixed(2));
+    g.textContent = '';
+    var before = '';
+    (name.match(/.(?:[\p{M}\u0E33]|\u200D.)*/gu) || []).forEach(function (letter) {   // 0E33 is sara am
+      var from = width(before), to = width(before += letter);
+      var at = middle + ((from + to) / 2 - total / 2) * size;
+      var p = arc.getPointAtLength(at), a = arc.getPointAtLength(at - .5), b = arc.getPointAtLength(at + .5);
+      var el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      el.setAttribute('transform', 'translate(' + p.x.toFixed(3) + ' ' + p.y.toFixed(3) + ') rotate(' +
+        (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(2) + ')');
+      el.textContent = letter;
+      g.appendChild(el);
+    });
+  }
   function drawLabel() {
     var input = $('oem-brand');
     var name = input.value.trim() || input.placeholder;
@@ -122,12 +146,7 @@
     document.querySelectorAll('.label-logo').forEach(function (im) {
       im.setAttribute('height', alone ? 23 : 13);
     });
-    document.querySelectorAll('.label-text').forEach(function (t) {
-      t.querySelector('textPath').textContent = name;
-      t.setAttribute('font-size', 8);
-      var w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
-      if (w > 38) t.setAttribute('font-size', (8 * 38 / w).toFixed(2));
-    });
+    document.querySelectorAll('.label-text').forEach(function (t) { curveText(t, name); });
   }
   $('oem-brand').addEventListener('input', drawLabel);
 
@@ -213,6 +232,8 @@
 
   drawLabel();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLabel);
+  // a typed name can pull in more of the web font, which changes its width
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', drawLabel);
 
   // ---- scroll: nav background, process pipe, current section, action bar ----
   var steps = [].slice.call(document.querySelectorAll('.process-step'));
