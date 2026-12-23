@@ -139,14 +139,13 @@
     $('oem-bottles').classList.toggle('has-logo', !!logoURL);
     $('oem-bottles').classList.toggle('logo-only', alone);
     document.querySelectorAll('.label-logo').forEach(function (im) {
-      im.setAttribute('height', alone ? 18.5 : 11);
-      im.setAttribute('y', alone ? -9.25 : -9.5);
+      im.setAttribute('height', alone ? 23 : 13);
     });
     document.querySelectorAll('.label-text').forEach(function (t) {
       t.textContent = name;
-      t.setAttribute('font-size', 6.6);
+      t.setAttribute('font-size', 8);
       var w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
-      if (w > 38) t.setAttribute('font-size', (6.6 * 38 / w).toFixed(2));
+      if (w > 38) t.setAttribute('font-size', (8 * 38 / w).toFixed(2));
     });
   }
   $('oem-brand').addEventListener('input', drawLabel);

@@ -31,8 +31,9 @@ for (const f of fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsW
   }
 }
 
-// PET bottles are drawn from src/bottles.json: outlines, label position and height
-// traced from photos of the real 350, 600 and 1500 ml bottles (body = 44 units wide).
+// PET bottles are drawn from src/bottles.json: outlines traced from photos of the
+// real 350, 600 and 1500 ml bottles (body = 44 units wide). `label` is [top, height];
+// the 350 and 600 labels are set a little taller than in the photos.
 // A size that was never traced borrows the nearest shape, scaled to its volume.
 const BOTTLES = JSON.parse(read('src/bottles.json'));
 function bottle(ml) {
@@ -49,8 +50,8 @@ function bottle(ml) {
     capPath: box(capR, 0, capH, 1.5),
     capLines: [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75].map((x) => `M${+(30 + x * capR).toFixed(1)} 2v${+(capH - 4).toFixed(1)}`).join(''),
     bands: `M8.6 ${labelY}h42.8v1.7H8.6zM8.6 ${+(end - 1.7).toFixed(1)}h42.8v1.7H8.6z`,
-    // label artwork is laid out around (30, 0) for a label 24 units high
-    fit: `translate(30 ${+(labelY + labelH / 2).toFixed(1)}) scale(${+(labelH / 24).toFixed(2)}) translate(-30 0)`,
+    // label artwork is laid out around (30, 0) for a label 30 units high
+    fit: `translate(30 ${+(labelY + labelH / 2).toFixed(1)}) scale(${+(labelH / 30).toFixed(2)}) translate(-30 0)`,
   };
 }
 
@@ -67,7 +68,7 @@ for (const s of data.products?.sizes || []) {
       `<path d="${b.shine}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>` +
       `<path d="${b.capPath}" fill="url(#pk-cap)"/>` +
       `<rect x="8.6" y="${b.labelY}" width="42.8" height="${b.labelH}" fill="#fff"/><path d="${b.bands}" fill="#1AB1E7"/>` +
-      `<g transform="${b.fit}"><path d="M25-8h10l3.500 4L30 5l-8.500-9z" fill="#1AB1E7"/><path d="M20 6.500h20v1.800H20z" fill="#06263F" opacity=".6"/></g></symbol>`;
+      `<g transform="${b.fit}"><path d="M23.500-10h13l4.500 5.200L30 6.300 19-4.800z" fill="#1AB1E7"/><path d="M18 8.500h24v2H18z" fill="#06263F" opacity=".6"/></g></symbol>`;
     continue;
   }
   s.art = ml < 300 ? 'cup' : 'gallon';
