@@ -166,6 +166,15 @@ button{cursor:pointer}
 .shelf-item{display:grid;text-align:center;grid-row:span 4;grid-template-rows:subgrid;justify-items:center;align-items:end}
 .shelf-name,.shelf-pack{align-self:start;padding-inline:8px}
 
+/* ---- delivery: the factory photo stands as tall as the other two together ---- */
+.places{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px clamp(24px,2.6vw,40px);margin-top:clamp(36px,4.5vw,64px)}
+.place{display:flex;flex-direction:column}
+.place img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.place-main{grid-row:span 2}
+.place-main img{flex:1;min-height:0;height:0;aspect-ratio:auto;object-position:48% 50%}
+.place figcaption{margin-top:16px}
+.place .body{margin-top:2px}
+
 /* ---- process: one pipe, six stops ---- */
 .process{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(36px,5vw,84px);margin-top:clamp(36px,4.5vw,64px)}
 .process-stage{display:none}
@@ -293,6 +302,7 @@ button{cursor:pointer}
 .section-deep .btn:focus-visible{box-shadow:inset 0 0 0 3px var(--ruby),inset 0 0 0 6px #fff}
 
 /* ---- service areas ---- */
+.areas-photo{width:100%;margin-bottom:clamp(20px,2.4vw,32px)}
 .areas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,2.6vw,36px)}
 .areas-list a{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;align-content:center;min-height:96px;padding:17px 0;border-bottom:1px solid var(--line);color:var(--ink);transition:box-shadow .3s var(--ease),background-color .3s}
 .areas-list li:nth-child(-n+2) a{border-top:1px solid var(--line)}
@@ -395,6 +405,9 @@ button{cursor:pointer}
 .area-body .oem-days{color:var(--cobalt)}
 .area-body>.btn{margin-top:6px}
 .page-photo{width:100%;margin-top:34px}
+.page-photo-wide{aspect-ratio:3/2;object-fit:cover;object-position:50% 60%}
+.photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.photo-pair img{width:100%}
 .page-steps{counter-reset:step;display:grid;gap:16px;max-width:70ch}
 .page-steps li{counter-increment:step;display:block;position:relative;padding-left:44px;color:var(--ink-2);line-height:1.75}
 .page-steps li::before{content:counter(step);position:absolute;left:0;top:0;font:700 22px/1.35 var(--display);color:var(--cobalt)}
@@ -422,6 +435,9 @@ button{cursor:pointer}
   .hero-scene img{object-position:50% 100%}
   .about-grid,.split-head,.flagship,.process,.standards,.oem-top,.oem-split,.side-layout,.quote,.contact,.area-grid{grid-template-columns:minmax(0,1fr)}
   .side-head,.area-aside{position:static}
+  .places{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .place-main{grid-area:auto/1/auto/-1}
+  .place-main img{flex:none;height:auto;aspect-ratio:4/3}
   .facts{flex-direction:column}
   .oem-costs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .clients-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -453,6 +469,9 @@ button{cursor:pointer}
   .video{aspect-ratio:4/3}
   .flagship{margin-top:32px}
   .flagship-volume{font-size:92px}
+  .places{grid-template-columns:minmax(0,1fr);gap:28px}
+  .photo-pair{gap:10px}
+  .photo-pair .cut-md{--c:12px}
   .flagship-body .btn{width:100%}
   .shelf,.area-body .shelf{--unit:4.4px;grid-template-columns:repeat(6,1fr)}
   .shelf-item{grid-column:span 2}

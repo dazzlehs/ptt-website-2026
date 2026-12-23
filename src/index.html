@@ -246,7 +246,7 @@
         <p class="body-lg">{{t:products.03}}</p>
       </div>
       <div class="flagship">
-        <div class="flagship-photo cut-lg"><img src="/assets/product-gallon.webp" width="1152" height="928" alt="น้ำถัง 18.9 ลิตร ตราเพชรทับทิม" loading="lazy"></div>
+        <div class="flagship-photo cut-lg"><img src="/assets/photo-gallon-splash.webp" width="1200" height="1000" alt="น้ำถัง 18.9 ลิตร ตราเพชรทับทิม" loading="lazy"></div>
         <div class="flagship-body">
           <p class="flagship-tag">{{t:products.04}}</p>
           <p class="flagship-volume">18.9 <span>{{t:products.11}}</span></p>
@@ -280,8 +280,30 @@
     </div>
   </section>
 
+  <!-- ============ DELIVERY ============ -->
+  <section class="section" id="delivery" data-screen-label="Delivery">
+    <div class="container">
+      <p class="kicker">{{t:delivery.01}}</p>
+      <h2 class="h2">{{t:delivery.02}}</h2>
+      <div class="places">
+        <figure class="place place-main">
+          <img class="cut-lg" src="/assets/photo-factory.webp" width="1600" height="1200" alt="พนักงานเพชรทับทิมเข็นน้ำถัง 18.9 ลิตรส่งในโรงงานประกอบรถยนต์" loading="lazy">
+          <figcaption><h3 class="h3">{{t:delivery.03}}</h3><p class="body">{{t:delivery.04}}</p></figcaption>
+        </figure>
+        <figure class="place">
+          <img class="cut-md" src="/assets/photo-office.webp" width="1280" height="720" alt="พนักงานออฟฟิศดื่มน้ำข้างตู้กดน้ำที่ใช้ถังเพชรทับทิม" loading="lazy">
+          <figcaption><h3 class="h3">{{t:delivery.05}}</h3><p class="body">{{t:delivery.06}}</p></figcaption>
+        </figure>
+        <figure class="place">
+          <img class="cut-md" src="/assets/photo-home.webp" width="1280" height="720" alt="แม่กดน้ำดื่มเพชรทับทิมจากตู้กดน้ำให้ลูกที่บ้าน" loading="lazy">
+          <figcaption><h3 class="h3">{{t:delivery.07}}</h3><p class="body">{{t:delivery.08}}</p></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ PROCESS ============ -->
-  <section class="section" id="process" data-screen-label="Process">
+  <section class="section section-flush" id="process" data-screen-label="Process">
     <div class="container">
       <p class="kicker">{{t:process.01}}</p>
       <h2 class="h2">{{t:process.02}}</h2>
@@ -464,6 +486,8 @@
         <h2 class="h2">{{t:areas.02}}</h2>
         <p class="body-lg">{{t:areas.03}}</p>
       </div>
+      <div>
+      <img class="areas-photo cut-lg" src="/assets/photo-truck.webp" width="1500" height="1000" alt="พนักงานเพชรทับทิมแบกถังน้ำหน้ารถส่งน้ำของบริษัท" loading="lazy">
       <ul class="areas-list">
         {{#each areas.items}}
         <li><a href="/area/{{it.slug}}/">
@@ -473,6 +497,7 @@
         </a></li>
         {{/each}}
       </ul>
+      </div>
     </div>
   </section>
 

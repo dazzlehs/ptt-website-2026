@@ -252,6 +252,10 @@ function renderPage(p, x) {
     quote: x.quote,
     paragraphs: (p.paragraphs || []).map((t) => `<p>${escapeHTML(t)}</p>`).join('\n        '),
     body: read(`src/partials/${x.body}.html`).trimEnd(),
+    // basename, because the CMS may store the file as "assets/<name>"
+    photo: p.photo
+      ? `<img class="page-photo page-photo-wide cut-lg" src="/assets/${escapeHTML(path.basename(p.photo))}" width="1400" height="1050" alt="${escapeHTML(p.photo_alt || '')}">`
+      : '',
     nearby: (p.nearby || []).map((n) => `<li>${escapeHTML(n)}</li>`).join(''),
     points_title: escapeHTML(x.points_title),
     points: x.points.map((t) => `<li>${escapeHTML(t)}</li>`).join(''),
