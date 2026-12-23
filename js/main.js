@@ -136,22 +136,21 @@
     var name = input.value.trim() || input.placeholder;
     // a logo with no typed name takes the whole label
     var alone = !!logoURL && !input.value.trim();
-    $('oem-bottles').classList.toggle('has-logo', !!logoURL);
-    $('oem-bottles').classList.toggle('logo-only', alone);
+    $('oem-bottle').classList.toggle('has-logo', !!logoURL);
+    $('oem-bottle').classList.toggle('logo-only', alone);
     document.querySelectorAll('.label-logo').forEach(function (im) {
-      im.setAttribute('height', alone ? 18.5 : 11);
-      im.setAttribute('y', alone ? -9.25 : -9.5);
+      im.setAttribute('height', alone ? 23 : 13);
     });
     document.querySelectorAll('.label-text').forEach(function (t) {
-      t.textContent = name;
-      t.setAttribute('font-size', 6.6);
+      t.querySelector('textPath').textContent = name;
+      t.setAttribute('font-size', 8);
       var w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
-      if (w > 38) t.setAttribute('font-size', (6.6 * 38 / w).toFixed(2));
+      if (w > 38) t.setAttribute('font-size', (8 * 38 / w).toFixed(2));
     });
   }
   $('oem-brand').addEventListener('input', drawLabel);
 
-  // The visitor's logo replaces the diamond. It is read straight from their
+  // The visitor's logo replaces the "?". It is read straight from their
   // device through an object URL and never uploaded or added to the quote form.
   var logoInput = $('oem-logo');
   var logoURL = null;
@@ -197,32 +196,33 @@
   function paint(name, value) {
     if (name === 'label') {
       studio.classList.toggle('no-band', value === 'none');
-      // without bands the diamond keeps the last colour picked
+      // without bands the "?" keeps the last colour picked
       if (value === 'none') value = colours.label || '#1AB1E7';
     }
     colours[name] = value;
     studio.style.setProperty('--' + name, value);
     var bg = colours['label-bg'], band = colours.label;
     if (!bg || !band) return;
-    // keep the name and the diamond readable on whatever background is chosen
+    // keep the name and the "?" readable on whatever background is chosen
     var ink = contrast('#06263F', bg) >= contrast('#FFFFFF', bg) ? '#06263F' : '#FFFFFF';
     studio.style.setProperty('--label-ink', ink);
-    studio.style.setProperty('--label-mark', contrast(band, bg) < 1.5 ? ink : band);
+    studio.style.setProperty('--label-mark', contrast(band, bg) < 2.2 ? ink : band);
   }
   document.querySelectorAll('.oem-colors').forEach(function (set) {
     var name = set.getAttribute('data-var');
     var any = set.querySelector('.swatch-any');
-    var picker = any.querySelector('input');
+    var picker = any && any.querySelector('input');   // caps come in stock colours only
     set.querySelectorAll('[type="radio"]').forEach(function (r) {
       r.addEventListener('change', function () {
+        paint(name, r.value);
+        if (!any) return;
         any.classList.remove('on');
         any.style.removeProperty('--swatch');
         if (r.value !== 'none') picker.value = r.value.toLowerCase();
-        paint(name, r.value);
       });
       if (r.checked) paint(name, r.value);   // browsers may restore a choice on reload
     });
-    picker.addEventListener('input', function () {
+    if (any) picker.addEventListener('input', function () {
       set.querySelectorAll('[type="radio"]').forEach(function (r) { r.checked = false; });
       any.classList.add('on');
       any.style.setProperty('--swatch', picker.value);
