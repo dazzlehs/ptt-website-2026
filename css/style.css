@@ -157,8 +157,8 @@ button{cursor:pointer}
 /* pack sizes on one shelf, true to scale: --cm comes from build.mjs */
 .more-link{display:block;width:fit-content;margin-top:8px;padding:8px 0;font-weight:600}
 .section-deep .more-link{margin-top:0;color:#fff;text-decoration:underline;text-underline-offset:.25em}
-.shelf{--unit:7.2px;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;grid-auto-rows:auto;margin-top:clamp(48px,6vw,88px)}
-.shelf-art{height:calc(var(--cm) * var(--unit));width:auto;overflow:visible}
+.shelf{--unit:8.8px;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;grid-auto-rows:auto;margin-top:clamp(48px,6vw,88px)}
+.shelf-art{height:calc(var(--cm) * var(--unit));width:auto;max-width:none}
 .shelf-vol{width:100%;border-top:4px solid var(--ink);margin-bottom:4px;padding-top:18px;font:700 clamp(24px,2.4vw,34px)/1.2 var(--display)}
 .shelf-vol small{font-size:.55em}
 .shelf-name{font-weight:600;line-height:1.5}
@@ -442,7 +442,7 @@ button{cursor:pointer}
   .oem-costs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .clients-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   .footer-grid{grid-template-columns:1fr 1fr}
-  .shelf{--unit:5.4px}
+  .shelf{--unit:5.8px}
 }
 @media(min-width:641px) and (max-width:1020px){
   .process-step{display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;padding-bottom:40px}
@@ -473,7 +473,7 @@ button{cursor:pointer}
   .photo-pair{gap:10px}
   .photo-pair .cut-md{--c:12px}
   .flagship-body .btn{width:100%}
-  .shelf,.area-body .shelf{--unit:4.4px;grid-template-columns:repeat(6,1fr)}
+  .shelf,.area-body .shelf{--unit:5.4px;grid-template-columns:repeat(6,1fr)}
   .shelf-item{grid-column:span 2}
   .shelf-item:nth-child(n+4){grid-column:span 3;margin-top:32px}
   .shelf-vol,.area-body .shelf-vol{font-size:23px;padding-top:12px}

@@ -1,14 +1,14 @@
 <ul class="shelf">
   {{#each products.sizes}}
   <li class="shelf-item">
-    <svg class="shelf-art" style="--cm:{{it.cm}}" viewBox="{{it.box}}" aria-hidden="true"><use href="#pack-{{it.art}}"></use></svg>
+    <img class="shelf-art" style="--cm:{{it.cm}}" src="/assets/pack-{{it.art}}.webp" width="{{it.w}}" height="{{it.h}}" alt="" loading="lazy">
     <span class="shelf-vol">{{it.volume}} <small>{{it.unit}}</small></span>
     <span class="shelf-name">{{t.name}}</span>
     <span class="shelf-pack">{{t.pack}}</span>
   </li>
   {{/each}}
   <li class="shelf-item">
-    <svg class="shelf-art" style="--cm:49" viewBox="0 0 270 490" aria-hidden="true"><use href="#pack-gallon"></use></svg>
+    <img class="shelf-art" style="--cm:49.0" src="/assets/pack-18900.webp" width="510" height="980" alt="" loading="lazy">
     <span class="shelf-vol">18.9 <small>ลิตร</small></span>
     <span class="shelf-name">น้ำดื่มถัง</span>
     <span class="shelf-pack">ถังโพลีคาร์บอเนต ส่งและเปลี่ยนถังถึงที่</span>
