@@ -31,6 +31,17 @@ for (const f of fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsW
   }
 }
 
+// The pack-size shelf draws every size to one scale, so each gets a drawing and a
+// height in cm: cups are squat, bottles grow with the cube root of their volume.
+for (const s of data.products?.sizes || []) {
+  const ml = parseFloat(String(s.volume).replace(/,/g, '')) * (/^l/i.test(s.unit) ? 1000 : 1);
+  s.art = ml < 300 ? 'cup' : ml > 6000 ? 'gallon' : 'bottle';
+  s.box = { cup: '0 0 70 85', bottle: '0 0 60 170', gallon: '0 0 270 490' }[s.art];
+  s.cm = s.art === 'cup' ? 8.5 : s.art === 'gallon' ? 49 : +(2.45 * Math.cbrt(ml)).toFixed(1);
+}
+(data.process?.items || []).forEach((s, i) => { s.n = i + 1; });
+for (const s of data.oem?.bottles || []) s.brand = data.oem['29'].th;
+
 const escapeHTML = (v) =>
   String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -108,6 +119,7 @@ function renderThai(key) {
 
 function render(template, label) {
   const out = versionAssets(template)
+    .replace('{{PACKS}}', () => read('src/packs.svg'))
     .replace(/\{\{a:([\w.]+)\}\}/g, (_, key) => renderAttrs(key))
     .replace(/\{\{th:([\w.]+)\}\}/g, (_, key) => renderThai(key))
     .replace(/\{\{#each ([\w.]+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, listPath, body) => renderEach(listPath, body))
@@ -191,7 +203,7 @@ function renderAreaPage(a, i) {
     paragraphs: (a.paragraphs || []).map((p) => `<p>${escapeHTML(p)}</p>`).join('\n        '),
     nearby: (a.nearby || []).map((n) => `<li>${escapeHTML(n)}</li>`).join(''),
     faq: faq
-      .map((x) => `<details class="area-faq-item"><summary>${escapeHTML(x.q)}</summary><p>${escapeHTML(x.a)}</p></details>`)
+      .map((x) => `<details class="faq-item"><summary>${escapeHTML(x.q)}</summary><p>${escapeHTML(x.a)}</p></details>`)
       .join(''),
     others: areas
       .filter((o) => o !== a)
