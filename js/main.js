@@ -5,37 +5,13 @@
   app.classList.add('js');
 
   // ---- language ----
-  var LANG_LABELS = { th: 'ไทย', en: 'EN', zh: '中文', ja: '日本語' };
-  var TITLE_TH = 'น้ำดื่มเพชรทับทิม (Pettubtim Drinking Water)';
-  var TITLE_OTHER = 'Pettubtim Drinking Water';
-  var langButtons = document.querySelectorAll('[data-set-lang]');
-
-  function setLang(lang) {
-    if (!LANG_LABELS[lang]) return;
-    app.setAttribute('data-lang', lang);
-    document.documentElement.setAttribute('lang', lang);
-    $('lang-label').textContent = LANG_LABELS[lang];
-    document.title = lang === 'th' ? TITLE_TH : TITLE_OTHER;
-    try { localStorage.setItem('ptt-lang', lang); } catch (e) {}
-    // <option> labels and placeholders can't hold per-language spans, so
-    // build.mjs puts each language in a data-i18n-<lang> attribute instead.
-    // Option values stay Thai so the emailed form reads the same in any language.
-    document.querySelectorAll('[data-i18n-' + lang + ']').forEach(function (el) {
-      var v = el.getAttribute('data-i18n-' + lang);
-      if (el.tagName === 'OPTION') el.textContent = v;
-      else el.setAttribute('placeholder', v);
-    });
-    langButtons.forEach(function (b) {
-      if (b.getAttribute('data-set-lang') === lang) b.setAttribute('aria-current', 'true');
-      else b.removeAttribute('aria-current');
-    });
-    drawLabel();
-  }
-  langButtons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      setLang(b.getAttribute('data-set-lang'));
-      toggle(langBtn, $('lang-menu'), false);
-      langBtn.focus();
+  // Each language is its own page; switching keeps the reader in the same section.
+  document.querySelectorAll('#lang-menu a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var here = [].slice.call(document.querySelectorAll('main > section[id]')).filter(function (s) {
+        return s.getBoundingClientRect().top < window.innerHeight * 0.4;
+      }).pop();
+      a.hash = here && here.id !== 'home' ? here.id : '';
     });
   });
 
@@ -118,6 +94,11 @@
   document.querySelectorAll('[data-product]').forEach(function (a) {
     a.addEventListener('click', function () { $('q-product').value = a.getAttribute('data-product'); });
   });
+
+  // The OEM page links here as /?product=oem#quote.
+  if (/[?&]product=oem(&|$)/.test(location.search)) {
+    $('q-product').value = document.querySelector('#oem [data-product]').getAttribute('data-product');
+  }
 
   // ---- certificate lightbox ----
   var box = $('lightbox');
@@ -230,9 +211,6 @@
     });
   });
 
-  var saved = null;
-  try { saved = localStorage.getItem('ptt-lang'); } catch (e) {}
-  if (saved && LANG_LABELS[saved]) setLang(saved);
   drawLabel();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLabel);
 

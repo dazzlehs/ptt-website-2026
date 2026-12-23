@@ -40,10 +40,6 @@ button{cursor:pointer}
 .skip-link{position:fixed;left:16px;top:-80px;z-index:200;background:#fff;padding:12px 18px}
 .skip-link:focus{top:12px}
 
-/* ---- language switching: one language's [data-l] spans show at a time ---- */
-[data-l="en"],[data-l="zh"],[data-l="ja"]{display:none}
-[data-lang="en"] [data-l="th"],[data-lang="zh"] [data-l="th"],[data-lang="ja"] [data-l="th"]{display:none}
-[data-lang="en"] [data-l="en"],[data-lang="zh"] [data-l="zh"],[data-lang="ja"] [data-l="ja"]{display:inline}
 
 /* ---- type ---- */
 .h2{font:700 clamp(31px,3.9vw,54px)/1.24 var(--display);letter-spacing:-.005em;line-break:strict}
@@ -100,9 +96,9 @@ button{cursor:pointer}
 .menu-button[aria-expanded="true"] .mb-2{opacity:0}
 .menu-button[aria-expanded="true"] .mb-3{transform:translateY(-5px) rotate(-45deg)}
 .lang-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:170px;background:#fff;border:1px solid var(--line);padding:6px;box-shadow:0 18px 40px -18px rgba(8,48,111,.45)}
-.lang-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px}
-.lang-menu button:hover{background:var(--sky)}
-.lang-menu button[aria-current="true"]{background:var(--sky-2);font-weight:600}
+.lang-menu a{display:block;color:inherit;padding:10px 14px}
+.lang-menu a:hover{background:var(--sky);text-decoration:none}
+.lang-menu a[aria-current="true"]{background:var(--sky-2);font-weight:600}
 .mobile-menu{display:flex;flex-direction:column;padding:4px 24px 24px;max-height:calc(100dvh - 72px);overflow:auto}
 .mobile-menu a:not(.btn){color:var(--ink);font:600 20px/1.3 var(--display);padding:14px 0;border-bottom:1px solid var(--line)}
 .mobile-menu .btn{margin-top:20px}
@@ -159,6 +155,8 @@ button{cursor:pointer}
 .ticks li{position:relative;padding-left:30px;line-height:1.6}
 .ticks li::before{content:"";position:absolute;left:0;top:.42em;width:17px;height:14px;background:var(--cyan);clip-path:polygon(24% 0,76% 0,100% 36%,50% 100%,0 36%)}
 /* pack sizes on one shelf, true to scale: --cm comes from build.mjs */
+.more-link{display:block;width:fit-content;margin-top:8px;padding:8px 0;font-weight:600}
+.section-deep .more-link{margin-top:0;color:#fff;text-decoration:underline;text-underline-offset:.25em}
 .shelf{--unit:7.2px;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;grid-auto-rows:auto;margin-top:clamp(48px,6vw,88px)}
 .shelf-art{height:calc(var(--cm) * var(--unit));width:auto;overflow:visible}
 .shelf-vol{width:100%;border-top:4px solid var(--ink);margin-bottom:4px;padding-top:18px;font:700 clamp(24px,2.4vw,34px)/1.2 var(--display)}
@@ -276,6 +274,7 @@ button{cursor:pointer}
 .oem-bill th,.oem-bill td{padding:11px 0}
 .oem-bill td,.oem-bill thead th{text-align:right;white-space:nowrap;padding-left:14px}
 .oem-bill thead th{font-weight:600}
+.oem-bill thead th:first-child{text-align:left;padding-left:0}
 .oem-bill tbody tr{border-top:1px solid var(--line)}
 .oem-bill tfoot tr{border-top:3px solid var(--ink)}
 .oem-bill tfoot th{font-weight:600}
@@ -387,6 +386,20 @@ button{cursor:pointer}
 .area-chips a:hover{background:var(--sky-2);text-decoration:none}
 .area-body .shelf{--unit:5px;margin-top:0}
 .area-body .shelf-vol{font-size:23px}
+.area-body .oem-costs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+.area-body .oem-cost-every{border-top-color:var(--cobalt)}
+.area-body .oem-notes{margin-top:26px}
+.area-body .oem-bill{margin-top:6px;max-width:620px}
+.area-body .oem-steps{margin-top:0}
+.area-body .oem-steps b{color:var(--ink)}
+.area-body .oem-days{color:var(--cobalt)}
+.area-body>.btn{margin-top:6px}
+.page-photo{width:100%;margin-top:34px}
+.page-steps{counter-reset:step;display:grid;gap:16px;max-width:70ch}
+.page-steps li{counter-increment:step;display:block;position:relative;padding-left:44px;color:var(--ink-2);line-height:1.75}
+.page-steps li::before{content:counter(step);position:absolute;left:0;top:0;font:700 22px/1.35 var(--display);color:var(--cobalt)}
+.page-steps b{color:var(--ink)}
+.page-steps [href^=tel]{white-space:nowrap}
 .area-aside{display:grid;gap:18px;position:sticky;top:104px}
 .area-card{background:var(--sky);padding:30px}
 .area-card .ticks{margin-top:14px;font-size:16px}

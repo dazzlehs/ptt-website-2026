@@ -957,6 +957,98 @@ collections:
             - { name: en, label: "English", widget: string, required: true }
             - { name: zh, label: "中文", widget: string, required: true }
             - { name: ja, label: "日本語", widget: string, required: true }
+    - name: seo
+      label: "SEO หน้าแรก (Title / Description)"
+      file: "content/seo.json"
+      format: json
+      fields:
+        - name: "title"
+          label: "Title — ชื่อบนแท็บและหัวข้อใน Google (~60 ตัวอักษร)"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "description"
+          label: "Meta description (~150 ตัวอักษร)"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: text, required: true }
+            - { name: en, label: "English", widget: text, required: true }
+            - { name: zh, label: "中文", widget: text, required: true }
+            - { name: ja, label: "日本語", widget: text, required: true }
+        - name: "og_title"
+          label: "หัวข้อเวลาแชร์ลิงก์ (LINE / Facebook)"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "og_description"
+          label: "คำอธิบายเวลาแชร์ลิงก์"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: text, required: true }
+            - { name: en, label: "English", widget: text, required: true }
+            - { name: zh, label: "中文", widget: text, required: true }
+            - { name: ja, label: "日本語", widget: text, required: true }
+    - name: pages
+      label: "หน้าสินค้า (OEM / น้ำถัง)"
+      file: "content/pages.json"
+      format: json
+      fields:
+        - name: oem
+          label: "รับผลิตน้ำดื่ม OEM (/oem/)"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: name, label: "ชื่อหน้า (ลิงก์จากหน้าอื่น)", widget: string, required: true }
+            - { name: link, label: "ข้อความลิงก์บนหน้าแรก", widget: string, required: true }
+            - { name: title, label: "Title (แสดงใน Google ~60 ตัวอักษร)", widget: string, required: true }
+            - { name: description, label: "Meta description (~150 ตัวอักษร)", widget: text, required: true }
+            - { name: h1, label: "หัวข้อหลัก (H1)", widget: string, required: true }
+            - { name: lead, label: "คำโปรยใต้หัวข้อ", widget: text, required: true }
+            - { name: service, label: "ประเภทบริการ (ข้อมูลให้ Google)", widget: string, required: true }
+            - { name: paragraphs, label: "เนื้อหา (ย่อหน้า)", widget: list, field: { name: p, label: "ย่อหน้า", widget: text } }
+            - { name: points_title, label: "หัวข้อกล่องจุดเด่น", widget: string, required: true }
+            - { name: points, label: "จุดเด่น", widget: list, field: { name: p, label: "ข้อ", widget: string } }
+            - name: faq
+              label: "คำถามที่พบบ่อย"
+              widget: list
+              collapsed: true
+              summary: "{{fields.q}}"
+              fields:
+                - { name: q, label: "คำถาม", widget: string }
+                - { name: a, label: "คำตอบ", widget: text }
+        - name: gallon
+          label: "น้ำดื่มถัง 18.9 ลิตร (/gallon/)"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: name, label: "ชื่อหน้า (ลิงก์จากหน้าอื่น)", widget: string, required: true }
+            - { name: link, label: "ข้อความลิงก์บนหน้าแรก", widget: string, required: true }
+            - { name: title, label: "Title (แสดงใน Google ~60 ตัวอักษร)", widget: string, required: true }
+            - { name: description, label: "Meta description (~150 ตัวอักษร)", widget: text, required: true }
+            - { name: h1, label: "หัวข้อหลัก (H1)", widget: string, required: true }
+            - { name: lead, label: "คำโปรยใต้หัวข้อ", widget: text, required: true }
+            - { name: service, label: "ประเภทบริการ (ข้อมูลให้ Google)", widget: string, required: true }
+            - { name: paragraphs, label: "เนื้อหา (ย่อหน้า)", widget: list, field: { name: p, label: "ย่อหน้า", widget: text } }
+            - { name: points_title, label: "หัวข้อกล่องจุดเด่น", widget: string, required: true }
+            - { name: points, label: "จุดเด่น", widget: list, field: { name: p, label: "ข้อ", widget: string } }
+            - name: faq
+              label: "คำถามที่พบบ่อย"
+              widget: list
+              collapsed: true
+              summary: "{{fields.q}}"
+              fields:
+                - { name: q, label: "คำถาม", widget: string }
+                - { name: a, label: "คำตอบ", widget: text }
     - name: areas
       label: "พื้นที่ให้บริการ (หน้า SEO)"
       file: "content/areas.json"

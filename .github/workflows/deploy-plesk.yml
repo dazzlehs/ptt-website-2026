@@ -33,22 +33,6 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      # Apache equivalent of wrangler.jsonc's not_found_handling:
-      # "single-page-application" - unknown paths get index.html instead of a
-      # 404 (keeps Google Ads Final URLs with stray paths working). HTML is
-      # revalidated on every request so a new deploy shows up immediately.
-      - name: Add .htaccess
-        run: |
-          cat > dist/.htaccess <<'HTACCESS'
-          DirectoryIndex index.html
-          ErrorDocument 404 /index.html
-          <IfModule mod_headers.c>
-            <FilesMatch "\.html$">
-              Header set Cache-Control "no-cache"
-            </FilesMatch>
-          </IfModule>
-          HTACCESS
-
       - name: Publish dist/ to the plesk branch
         uses: peaceiris/actions-gh-pages@v4
         with:

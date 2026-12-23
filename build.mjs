@@ -79,27 +79,11 @@ for (const s of data.products?.sizes || []) {
 const escapeHTML = (v) =>
   String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// src/lang-attrs.json carries the presentational leftovers the words shouldn't
-// know about: per-language attributes, non-default language order, and the exact
-// whitespace that separated the original spans (it renders as a space, so it matters).
-const meta = readJSON('src/lang-attrs.json');
-
-function renderLangSpans(value, m = {}, label = '') {
-  const order = m.order || LANGS;
-  const seps = m.seps || [];
-  return order
-    .map((lang, i) => {
-      if (value[lang] === undefined) throw new Error(`build: ${label} is missing "${lang}"`);
-      const attrs = m.attrs?.[lang] ? ` ${m.attrs[lang]}` : '';
-      return (i ? seps[i - 1] ?? '' : '') + `<span data-l="${lang}"${attrs}>${value[lang]}</span>`;
-    })
-    .join('');
-}
-
-function renderGroup(key) {
-  const value = content[key];
-  if (!value) throw new Error(`build: no content for {{t:${key}}}`);
-  return renderLangSpans(value, meta[key] || {}, key);
+// Every page is built in one language; a translatable value is { th, en, zh, ja }.
+// All four must be filled in even though a page shows only one.
+function pick(value, lang, label) {
+  for (const l of LANGS) if (value?.[l] === undefined) throw new Error(`build: ${label} is missing "${l}"`);
+  return value[lang];
 }
 
 // {{#each products.sizes}} ... {{/each}} repeats its body once per list item.
@@ -107,7 +91,7 @@ function renderGroup(key) {
 // translatable { th, en, zh, ja } object, and {{@n}} is the 1-based position
 // zero-padded to two digits. {{#unless field}}...{{/unless}} drops its body when
 // the item's (optional) field is true.
-function renderEach(listPath, body) {
+function renderEach(listPath, body, lang) {
   const [section, key] = listPath.split('.');
   const items = data[section]?.[key];
   if (!Array.isArray(items)) throw new Error(`build: {{#each ${listPath}}} is not a list`);
@@ -118,7 +102,7 @@ function renderEach(listPath, body) {
         .replace(/\{\{@n\}\}/g, String(i + 1).padStart(2, '0'))
         .replace(/\{\{t\.([\w-]+)\}\}/g, (_, f) => {
           if (!item[f]) throw new Error(`build: ${listPath}[${i}] is missing "${f}"`);
-          return renderLangSpans(item[f], {}, `${listPath}[${i}].${f}`);
+          return pick(item[f], lang, `${listPath}[${i}].${f}`);
         })
         .replace(/\{\{it\.([\w-]+)\}\}/g, (_, f) => {
           if (item[f] === undefined) throw new Error(`build: ${listPath}[${i}] is missing "${f}"`);
@@ -136,137 +120,204 @@ const ASSET_VERSIONS = { 'css/style.css': assetVersion('css/style.css'), 'js/mai
 const versionAssets = (html) =>
   html.replace(/((?:href|src)="\/?)(css\/style\.css|js\/main\.js)"/g, (_, pre, p) => `${pre}${p}?v=${ASSET_VERSIONS[p]}"`);
 
-// For text that lives in an attribute or an <option> (which can't hold the
-// per-language <span>s): {{th:key}} is the escaped Thai text, and {{a:key}}
-// emits data-i18n-<lang> attributes that js/main.js swaps in on language change.
-function renderAttrs(key) {
-  const value = content[key];
-  if (!value) throw new Error(`build: no content for {{a:${key}}}`);
-  return LANGS.map((lang) => {
-    if (value[lang] === undefined) throw new Error(`build: ${key} is missing "${lang}"`);
-    return `data-i18n-${lang}="${escapeHTML(value[lang])}"`;
-  }).join(' ');
-}
-function renderThai(key) {
-  const value = content[key];
-  if (!value?.th) throw new Error(`build: no Thai content for {{th:${key}}}`);
-  return escapeHTML(value.th);
-}
-
-function render(template, label) {
-  const out = versionAssets(template)
+// Tokens: {{t:key}} is the text in the page's language (may hold HTML), {{x:key}}
+// the same escaped for attributes and <option>s, {{th:key}} always the escaped Thai
+// (form values, so the emailed form reads the same in any language).
+// {{#th}}...{{/th}} is kept on Thai pages only, {{>name}} pulls in
+// src/partials/name.html, and {{page.oem.link}} is a field from content/pages.json.
+function render(template, label, lang = 'th') {
+  const text = (key) => pick(content[key], lang, key);
+  let src = template;
+  while (/\{\{>[\w-]+\}\}/.test(src)) {
+    src = src.replace(/\{\{>([\w-]+)\}\}/g, (_, name) => read(`src/partials/${name}.html`).trimEnd());
+  }
+  const out = versionAssets(src)
     .replace('{{PACKS}}', () => read('src/packs.svg').replace('</defs>', () => `${bottleSymbols}</defs>`))
-    .replace(/\{\{a:([\w.]+)\}\}/g, (_, key) => renderAttrs(key))
-    .replace(/\{\{th:([\w.]+)\}\}/g, (_, key) => renderThai(key))
-    .replace(/\{\{#each ([\w.]+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, listPath, body) => renderEach(listPath, body))
-    .replace(/\{\{t:([\w.]+)\}\}/g, (_, key) => renderGroup(key));
+    .replace(/\{\{#th\}\}([\s\S]*?)\{\{\/th\}\}/g, (_, inner) => (lang === 'th' ? inner : ''))
+    .replace(/\{\{page\.([\w-]+)\.(\w+)\}\}/g, (token, p, f) => escapeHTML(data.pages[p]?.[f] ?? token))
+    .replace(/\{\{th:([\w.]+)\}\}/g, (_, key) => escapeHTML(pick(content[key], 'th', key)))
+    .replace(/\{\{x:([\w.]+)\}\}/g, (_, key) => escapeHTML(text(key)))
+    .replace(/\{\{#each ([\w.]+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, listPath, body) => renderEach(listPath, body, lang))
+    .replace(/\{\{t:([\w.]+)\}\}/g, (_, key) => text(key));
   const unresolved = out.match(/\{\{[^}]*\}\}/g);
   if (unresolved) throw new Error(`build: ${label}: unresolved tokens: ${[...new Set(unresolved)].join(', ')}`);
   return out;
 }
 
-// FAQPage structured data for the home page FAQ section, in Thai (the page's
-// default language) so it matches the text Google indexes.
-const faqJSONLD = {
-  '@context': 'https://schema.org',
+const jsonLD = (obj) => JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
+const faqJSONLD = (items) => ({
   '@type': 'FAQPage',
-  mainEntity: (data.faq?.items || []).map((x) => ({
+  mainEntity: items.map((x) => ({
     '@type': 'Question',
-    name: x.q.th,
-    acceptedAnswer: { '@type': 'Answer', text: x.a.th },
+    name: x.q,
+    acceptedAnswer: { '@type': 'Answer', text: x.a },
   })),
-};
-const html = render(
-  read('src/index.html').replace('{{faq.jsonld}}', () => JSON.stringify(faqJSONLD, null, 2).replace(/</g, '\\u003c')),
-  'src/index.html'
-);
+});
 
-// Area landing pages: one Thai page per service area in content/areas.json,
-// rendered from src/area.html to dist/area/<slug>/index.html. Each targets a
-// local search phrase ("น้ำดื่ม<area>") with its own title, copy and FAQ.
+// Home page: one URL per language (/ is Thai, then /en/, /zh/, /ja/), linked to
+// each other with hreflang so Google can show each reader their own.
+const LANG_INFO = {
+  th: { path: '/', name: 'ไทย', label: 'ไทย', locale: 'th_TH' },
+  en: { path: '/en/', name: 'English', label: 'EN', locale: 'en_US' },
+  zh: { path: '/zh/', name: '中文', label: '中文', locale: 'zh_CN' },
+  ja: { path: '/ja/', name: '日本語', label: '日本語', locale: 'ja_JP' },
+};
+const homeURL = (lang) => SITE_URL + LANG_INFO[lang].path;
+function renderHome(lang) {
+  const info = LANG_INFO[lang];
+  const seo = (f) => escapeHTML(pick(data.seo[f], lang, `seo.${f}`));
+  const meta = {
+    lang,
+    title: seo('title'),
+    description: seo('description'),
+    og_title: seo('og_title'),
+    og_description: seo('og_description'),
+    url: homeURL(lang),
+    lang_label: info.label,
+    alternates: [...LANGS.map((l) => [l, l]), ['x-default', 'th']]
+      .map(([code, l]) => `<link rel="alternate" hreflang="${code}" href="${homeURL(l)}">`)
+      .join('\n'),
+    locales: [
+      `<meta property="og:locale" content="${info.locale}">`,
+      ...LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${LANG_INFO[l].locale}">`),
+    ].join('\n'),
+    lang_links: LANGS.map(
+      (l) => `<a href="${LANG_INFO[l].path}" lang="${l}" hreflang="${l}"${l === lang ? ' aria-current="true"' : ''}>${LANG_INFO[l].name}</a>`
+    ).join('\n            '),
+  };
+  const faq = (data.faq?.items || []).map((x) => ({ q: x.q[lang], a: x.a[lang] }));
+  const page = read('src/index.html')
+    .replace('{{faq.jsonld}}', () => jsonLD({ '@context': 'https://schema.org', ...faqJSONLD(faq) }))
+    .replace(/\{\{meta\.(\w+)\}\}/g, (token, f) => meta[f] ?? token);
+  return render(page, `src/index.html (${lang})`, lang);
+}
+
+// Thai sub-pages share src/page.html: one per service area in content/areas.json
+// (/area/<slug>/, each targeting "น้ำดื่ม<area>") and one per product in
+// content/pages.json (/oem/, /gallon/). The part that differs is
+// src/partials/{area,oem,gallon}-body.html.
 const areas = data.areas?.items || [];
-const areaURL = (a) => `${SITE_URL}/area/${a.slug}/`;
-function renderAreaPage(a, i) {
-  const label = `areas.items[${i}]`;
-  for (const f of ['slug', 'title', 'description', 'h1', 'lead']) {
-    if (!a[f]) throw new Error(`build: ${label} is missing "${f}"`);
+const areaPath = (a) => `/area/${a.slug}/`;
+const products = Object.entries(data.pages).map(([slug, p]) => ({ slug, path: `/${slug}/`, ...p }));
+const AREA_POINTS = data.pages.gallon.points;
+const chips = (list) => list.map(([href, name]) => `<li><a href="${href}">${escapeHTML(name)}</a></li>`).join('');
+const productChips = (self) => chips(products.filter((p) => p !== self).map((p) => [p.path, p.name]));
+const areaChips = (self) => chips(areas.filter((a) => a !== self).map((a) => [areaPath(a), a.name.th]));
+
+// `p` holds the page's own words; `x` what depends on the kind of page.
+function renderPage(p, x) {
+  for (const f of ['title', 'description', 'h1', 'lead']) {
+    if (!p[f]) throw new Error(`build: ${x.label} is missing "${f}"`);
   }
-  if (!/^[a-z0-9-]+$/.test(a.slug)) throw new Error(`build: ${label}.slug must be lowercase a-z, 0-9 or "-"`);
-  const faq = a.faq || [];
-  const jsonld = {
+  const url = SITE_URL + x.path;
+  const faq = p.faq || [];
+  const ld = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
-        '@id': `${areaURL(a)}#webpage`,
-        url: areaURL(a),
-        name: a.title,
-        description: a.description,
+        '@id': `${url}#webpage`,
+        url,
+        name: p.title,
+        description: p.description,
         inLanguage: 'th',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': `${SITE_URL}/#business` },
       },
       {
         '@type': 'Service',
-        name: a.h1,
-        serviceType: 'จัดส่งน้ำดื่ม',
+        name: p.h1,
+        serviceType: x.service,
         provider: { '@id': `${SITE_URL}/#business` },
-        areaServed: [a.place.th, ...(a.nearby || [])].map((name) => ({ '@type': 'Place', name })),
+        areaServed: x.served.map((name) => ({ '@type': 'Place', name })),
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'หน้าแรก', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: a.place.th, item: areaURL(a) },
+          { '@type': 'ListItem', position: 2, name: x.name, item: url },
         ],
       },
-      ...(faq.length
-        ? [{
-            '@type': 'FAQPage',
-            mainEntity: faq.map((x) => ({
-              '@type': 'Question',
-              name: x.q,
-              acceptedAnswer: { '@type': 'Answer', text: x.a },
-            })),
-          }]
-        : []),
+      ...(faq.length ? [faqJSONLD(faq)] : []),
     ],
   };
   const fields = {
-    ...a,
-    place: a.place.th,
-    url: areaURL(a),
-    paragraphs: (a.paragraphs || []).map((p) => `<p>${escapeHTML(p)}</p>`).join('\n        '),
-    nearby: (a.nearby || []).map((n) => `<li>${escapeHTML(n)}</li>`).join(''),
+    title: escapeHTML(p.title),
+    description: escapeHTML(p.description),
+    h1: escapeHTML(p.h1),
+    lead: escapeHTML(p.lead),
+    url,
+    jsonld: jsonLD(ld),
+    crumbs: x.crumbs,
+    quote: x.quote,
+    paragraphs: (p.paragraphs || []).map((t) => `<p>${escapeHTML(t)}</p>`).join('\n        '),
+    body: read(`src/partials/${x.body}.html`).trimEnd(),
+    nearby: (p.nearby || []).map((n) => `<li>${escapeHTML(n)}</li>`).join(''),
+    points_title: escapeHTML(x.points_title),
+    points: x.points.map((t) => `<li>${escapeHTML(t)}</li>`).join(''),
     faq: faq
-      .map((x) => `<details class="faq-item"><summary>${escapeHTML(x.q)}</summary><p>${escapeHTML(x.a)}</p></details>`)
+      .map((f) => `<details class="faq-item"><summary>${escapeHTML(f.q)}</summary><p>${escapeHTML(f.a)}</p></details>`)
       .join(''),
-    others: areas
-      .filter((o) => o !== a)
-      .map((o) => `<li><a href="/area/${o.slug}/">${escapeHTML(o.name.th)}</a></li>`)
-      .join(''),
+    products: productChips(p),
+    others_title: x.others_title,
+    others: areaChips(p),
   };
-  const raw = new Set(['paragraphs', 'nearby', 'faq', 'others']);
-  // Substitute {{a.*}} first so the shared renderer's unresolved-token check
-  // still catches typos. JSON-LD goes in as-is ("<" escaped so it can't close
-  // the script tag).
-  const page = read('src/area.html')
-    .replace('{{a.jsonld}}', () => JSON.stringify(jsonld, null, 2).replace(/</g, '\\u003c'))
-    .replace(/\{\{a\.([\w-]+)\}\}/g, (_, f) => {
-      if (fields[f] === undefined) throw new Error(`build: ${label} is missing "${f}"`);
-      return raw.has(f) ? fields[f] : escapeHTML(fields[f]);
-    });
-  return render(page, `area/${a.slug}`);
+  // Two passes, because the body itself holds {{a.*}} tokens. Anything left over
+  // is caught by render()'s unresolved-token check.
+  const fill = (html) => html.replace(/\{\{a\.(\w+)\}\}/g, (token, f) => fields[f] ?? token);
+  return render(fill(fill(read('src/page.html'))), x.label);
 }
+const renderAreaPage = (a, i) => {
+  const label = `areas.items[${i}]`;
+  if (!/^[a-z0-9-]+$/.test(a.slug || '')) throw new Error(`build: ${label}.slug must be lowercase a-z, 0-9 or "-"`);
+  return renderPage(a, {
+    label,
+    path: areaPath(a),
+    name: a.place.th,
+    crumbs: `<a href="/#areas">พื้นที่ให้บริการ</a> › <span>${escapeHTML(a.place.th)}</span>`,
+    service: 'จัดส่งน้ำดื่ม',
+    served: [a.place.th, ...(a.nearby || [])],
+    body: 'area-body',
+    quote: '/#quote',
+    points_title: data.pages.gallon.points_title,
+    points: AREA_POINTS,
+    others_title: 'พื้นที่ให้บริการอื่น',
+  });
+};
+const renderProductPage = (p) =>
+  renderPage(p, {
+    label: `pages.${p.slug}`,
+    path: p.path,
+    name: p.name,
+    crumbs: `<span>${escapeHTML(p.name)}</span>`,
+    service: p.service,
+    served: ['ฉะเชิงเทรา', 'ชลบุรี', 'สมุทรปราการ'],
+    body: `${p.slug}-body`,
+    // js/main.js picks the matching product in the quote form
+    quote: p.slug === 'oem' ? '/?product=oem#quote' : '/#quote',
+    points_title: p.points_title,
+    points: p.points,
+    others_title: 'พื้นที่ให้บริการ',
+  });
+
+// URLs of the old site that Google still has. Permanent redirects, written for
+// both hosts: .htaccess for Plesk/Apache and _redirects for Cloudflare.
+const REDIRECTS = [
+  ['/about-us', '/#about'],
+  ['/contact-us', '/#contact'],
+];
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
-fs.writeFileSync(path.join(DIST, 'index.html'), html);
-areas.forEach((a, i) => {
-  const dir = path.join(DIST, 'area', a.slug);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), renderAreaPage(a, i));
-});
+const pages = [
+  ...LANGS.map((l) => ({ path: LANG_INFO[l].path, priority: l === 'th' ? '1.0' : '0.7', html: renderHome(l) })),
+  ...products.map((p) => ({ path: p.path, priority: '0.9', html: renderProductPage(p) })),
+  ...areas.map((a, i) => ({ path: areaPath(a), priority: '0.8', html: renderAreaPage(a, i) })),
+];
+for (const p of pages) {
+  fs.mkdirSync(path.join(DIST, p.path), { recursive: true });
+  fs.writeFileSync(path.join(DIST, p.path, 'index.html'), p.html);
+}
 for (const dir of ['assets', 'css', 'js', 'admin']) {
   if (fs.existsSync(path.join(ROOT, dir))) {
     fs.cpSync(path.join(ROOT, dir), path.join(DIST, dir), { recursive: true });
@@ -280,7 +331,7 @@ fs.writeFileSync(
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
 );
 
-// sitemap.xml — the home page plus every area landing page. lastmod tracks the
+// sitemap.xml — every page built above. lastmod tracks the
 // build date so re-deploys tell search engines the pages were refreshed.
 const lastmod = new Date().toISOString().slice(0, 10);
 const sitemapEntry = (loc, priority) =>
@@ -294,9 +345,30 @@ fs.writeFileSync(
   path.join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    sitemapEntry(`${SITE_URL}/`, '1.0') +
-    areas.map((a) => sitemapEntry(areaURL(a), '0.8')).join('') +
+    pages.map((p) => sitemapEntry(SITE_URL + p.path, p.priority)).join('') +
     `</urlset>\n`
+);
+
+// Cloudflare reads _redirects; .assetsignore keeps it from serving the Apache file.
+fs.writeFileSync(
+  path.join(DIST, '_redirects'),
+  REDIRECTS.map(([from, to]) => `${from} ${to} 301\n${from}/ ${to} 301\n`).join('')
+);
+fs.writeFileSync(path.join(DIST, '.assetsignore'), '.htaccess\n');
+// Plesk/Apache. Unknown paths get the home page's content with a 404 status, the
+// closest match to wrangler.jsonc's not_found_handling (keeps Google Ads Final URLs
+// with stray paths usable). HTML is revalidated so a new deploy shows immediately.
+fs.writeFileSync(
+  path.join(DIST, '.htaccess'),
+  `DirectoryIndex index.html
+ErrorDocument 404 /index.html
+${REDIRECTS.map(([from, to]) => `RedirectMatch 301 ^${from}/?$ ${SITE_URL}${to}`).join('\n')}
+<IfModule mod_headers.c>
+  <FilesMatch "\\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+`
 );
 
 // Serve the CMS from our own origin instead of a CDN. Pinned in package.json.
@@ -308,4 +380,4 @@ if (fs.existsSync(cms)) {
   console.warn('build: @sveltia/cms not installed - /admin will not load. Run `npm install`.');
 }
 
-console.log(`built dist/index.html (${Object.keys(content).length} strings, ${html.length} bytes) + ${areas.length} area pages`);
+console.log(`built ${pages.length} pages (${Object.keys(content).length} strings): ${pages.map((p) => p.path).join(' ')}`);
