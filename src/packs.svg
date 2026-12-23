@@ -4,9 +4,10 @@
     <linearGradient id="pk-cap" x1="0" x2="1"><stop offset="0" stop-color="#0B4FB3"/><stop offset=".4" stop-color="#3D8BEA"/><stop offset="1" stop-color="#0A3F92"/></linearGradient>
     <linearGradient id="pk-base" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1668D6" stop-opacity="0"/><stop offset="1" stop-color="#0B3FA8" stop-opacity=".75"/></linearGradient>
     <symbol id="pack-cup" viewBox="0 0 70 85">
-      <path d="M5 7h60l-7 70c-.4 4-3 7-7 7H19c-4 0-6.600-3-7-7z" fill="url(#pk-body)"/>
-      <path d="M8.500 40h53l-2.600 26H11.100z" fill="#fff"/><path d="M8.500 40h53l-.5 5H9z" fill="#1AB1E7"/>
-      <path d="M31 50h8l3 3.500-7 8-7-8z" fill="#1AB1E7"/>
+      <path d="M5 7h60l-7 70c-.4 4-3 7-7 7H19c-4 0-6.600-3-7-7z" fill="url(#pk-body)" stroke="#6DB9E6" stroke-width="1"/>
+      <path d="M6.500 16h57l-6 60c-.4 4-3 7-6.500 7H19c-3.500 0-6.100-3-6.500-7z" fill="url(#pk-base)" opacity=".35"/>
+      <path d="M6.500 16q28.500 4 57 0M10.700 60q24.300 3.600 48.600 0M11.500 67q23.500 3.600 47 0" fill="none" stroke="#4FA6DA" stroke-width="1.200" opacity=".6"/>
+      <path d="M14 24l3 30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
       <rect x="2" y="1" width="66" height="7" rx="3" fill="url(#pk-cap)"/>
     </symbol>
     <symbol id="pack-gallon" viewBox="0 0 270 490">
