@@ -28,26 +28,24 @@
 <meta property="og:image" content="https://www.pettubtim.com/assets/hero.png">
 <meta property="og:locale" content="th_TH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#071E2E">
+<meta name="theme-color" content="#EAF5FC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 <script type="application/ld+json">
 {{a.jsonld}}
 </script>
 </head>
 <body>
-<div class="app" data-lang="th">
+<div class="app area-page" data-lang="th">
 
-  <header class="nav-wrap">
+  <header class="nav-wrap nav-solid">
     <div class="nav-bar">
-      <a href="/" style="display:flex;align-items:center;gap:10px;flex:0 0 auto">
-        <img src="/assets/logo_white.png" alt="น้ำดื่มเพชรทับทิม" style="height:30px;width:auto;display:block">
-      </a>
-      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+      <a class="nav-logo" href="/"><img src="/assets/logo_color.png" width="724" height="165" alt="น้ำดื่มเพชรทับทิม"></a>
+      <div class="nav-tools" style="margin-left:auto">
         <a class="area-nav-phone" href="tel:038595888">038-595-888</a>
-        <a class="nav-cta" href="/#quote">ขอใบเสนอราคา</a>
+        <a class="btn btn-sm nav-cta" href="/#quote">ขอใบเสนอราคา</a>
       </div>
     </div>
   </header>
@@ -56,10 +54,10 @@
     <div class="container">
       <nav class="area-crumbs" aria-label="breadcrumb"><a href="/">หน้าแรก</a> › <a href="/#areas">พื้นที่ให้บริการ</a> › <span>{{a.place}}</span></nav>
       <h1 class="area-title">{{a.h1}}</h1>
-      <p class="area-lead">{{a.lead}}</p>
-      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:32px">
-        <a class="btn-primary-lg" href="/#quote">ขอใบเสนอราคาฟรี</a>
-        <a class="btn-ghost-lg" href="tel:038595888">โทร 038-595-888</a>
+      <p class="hero-lead">{{a.lead}}</p>
+      <div class="hero-actions">
+        <a class="btn btn-lg" href="/#quote">ขอใบเสนอราคาฟรี</a>
+        <a class="btn btn-lg btn-plain" href="tel:038595888">โทร 038-595-888</a>
       </div>
     </div>
   </section>
@@ -73,33 +71,31 @@
         <ul class="area-chips">{{a.nearby}}</ul>
 
         <h2 class="area-h2">ขนาดบรรจุที่มีจำหน่าย</h2>
-        <div class="size-grid area-sizes">
-          <div class="size-card">
-            <div class="size-vol">18.9 <span class="size-unit">ลิตร</span></div>
-            <div class="size-meta">
-              <div class="size-name">น้ำดื่มถัง</div>
-              <div class="size-pack">ถังโพลีคาร์บอเนต ส่งและเปลี่ยนถังถึงที่</div>
-            </div>
-          </div>
+        <ul class="shelf">
           {{#each products.sizes}}
-          <div class="size-card">
-            <div class="size-vol">{{it.volume}} <span class="size-unit">{{it.unit}}</span></div>
-            <div class="size-meta">
-              <div class="size-name">{{t.name}}</div>
-              <div class="size-pack">{{t.pack}}</div>
-            </div>
-          </div>
+          <li class="shelf-item">
+            <svg class="shelf-art" style="--cm:{{it.cm}}" viewBox="{{it.box}}" aria-hidden="true"><use href="#pack-{{it.art}}"></use></svg>
+            <span class="shelf-vol">{{it.volume}} <small>{{it.unit}}</small></span>
+            <span class="shelf-name">{{t.name}}</span>
+            <span class="shelf-pack">{{t.pack}}</span>
+          </li>
           {{/each}}
-        </div>
+          <li class="shelf-item">
+            <svg class="shelf-art" style="--cm:49" viewBox="0 0 270 490" aria-hidden="true"><use href="#pack-gallon"></use></svg>
+            <span class="shelf-vol">18.9 <small>ลิตร</small></span>
+            <span class="shelf-name">น้ำดื่มถัง</span>
+            <span class="shelf-pack">ถังโพลีคาร์บอเนต ส่งและเปลี่ยนถังถึงที่</span>
+          </li>
+        </ul>
 
         <h2 class="area-h2">คำถามที่พบบ่อย</h2>
         <div class="area-faq">{{a.faq}}</div>
       </article>
 
       <aside class="area-aside">
-        <div class="area-card">
-          <div class="area-card-title">ทำไมโรงงานเลือกเพชรทับทิม</div>
-          <ul class="area-list">
+        <div class="area-card cut-md">
+          <div class="h3">ทำไมโรงงานเลือกเพชรทับทิม</div>
+          <ul class="ticks">
             <li>โรงงานผลิตน้ำดื่มมากว่า 30 ปี ตั้งแต่ พ.ศ. 2536</li>
             <li>รับรอง ISO 22000:2018 · HACCP · GHPs</li>
             <li>กรอง RO ฆ่าเชื้อ UV และ Ozone</li>
@@ -107,14 +103,14 @@
             <li>ส่งน้ำถึงโรงงานและเปลี่ยนถังด้วยรถของบริษัทเอง</li>
             <li>ไม่ต้องมัดจำถังเมื่อมีทะเบียนบริษัท</li>
           </ul>
-          <a class="btn-primary area-card-cta" href="/#quote">ขอใบเสนอราคา</a>
+          <a class="btn" href="/#quote">ขอใบเสนอราคา</a>
         </div>
-        <div class="area-card">
-          <div class="area-card-title">ติดต่อสั่งน้ำดื่ม</div>
+        <div class="area-card cut-md">
+          <div class="h3">ติดต่อสั่งน้ำดื่ม</div>
           <p class="area-contact">
-            โทร <a class="text-link" href="tel:038595888">038-595-888</a> · <a class="text-link" href="tel:0852755500">085-275-5500</a><br>
-            LINE <a class="text-link" href="https://lin.ee/Z9FLuA5" target="_blank" rel="noopener">@pettubtim</a><br>
-            อีเมล <a class="text-link" href="mailto:info@pettubtim.com">info@pettubtim.com</a><br>
+            โทร <a href="tel:038595888">038-595-888</a> · <a href="tel:0852755500">085-275-5500</a><br>
+            LINE <a href="https://lin.ee/Z9FLuA5" target="_blank" rel="noopener">@pettubtim</a><br>
+            อีเมล <a href="mailto:info@pettubtim.com">info@pettubtim.com</a><br>
             จันทร์–เสาร์ 07:30–16:30 น.
           </p>
           <p class="area-contact">บริษัท 4415 อินเตอร์ กรุ๊ป จำกัด<br>134/3-4 ม.2 ต.เทพราช อ.บ้านโพธิ์ จ.ฉะเชิงเทรา 24140</p>
@@ -128,13 +124,14 @@
     </div>
   </main>
 
-  <footer style="background:#050E18;color:#AECBDC;padding:48px 32px 32px">
+  <footer class="footer">
     <div class="container">
-      <div style="font:700 18px/1.3 'Prompt',sans-serif;color:#fff">น้ำดื่มตราเพชรทับทิม</div>
-      <p class="footer-about">เติมความสะอาดใสให้ชีวิต — ผู้ผลิตน้ำดื่มคุณภาพ รับรอง ISO 22000:2018 · HACCP · GHPs</p>
-      <div class="footer-legal">© 2569 บริษัท 4415 อินเตอร์ กรุ๊ป จำกัด · สงวนลิขสิทธิ์</div>
+      <img class="footer-logo" src="/assets/logo_white.png" width="1448" height="330" alt="น้ำดื่มเพชรทับทิม" loading="lazy">
+      <p>เติมความสะอาดใสให้ชีวิต ผู้ผลิตน้ำดื่มคุณภาพ รับรอง ISO 22000:2018, HACCP และ GHPs</p>
     </div>
+    <p class="container footer-legal">© 2569 บริษัท 4415 อินเตอร์ กรุ๊ป จำกัด · สงวนลิขสิทธิ์</p>
   </footer>
+{{PACKS}}
 </div>
 </body>
 </html>

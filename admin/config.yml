@@ -245,88 +245,29 @@ collections:
             - { name: en, label: "English", widget: string, required: true }
             - { name: zh, label: "中文", widget: string, required: true }
             - { name: ja, label: "日本語", widget: string, required: true }
-    - name: marquee
-      label: "แถบข้อความวิ่ง"
-      file: "content/marquee.json"
-      format: json
-      fields:
-        - name: "01"
-          label: "ฆ่าเชื้อด้วย UV และ Ozone"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
-        - name: "02"
-          label: "ลูกค้าใช้บริการมากกว่า 500 ราย"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
-        - name: "03"
-          label: "พร้อมให้บริการลูกค้าโรงงานทุกขนาด"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
-        - name: "04"
-          label: "ผลิตมากกว่า 20+ ล้านลิตรต่อปี"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
-        - name: "05"
-          label: "ฆ่าเชื้อด้วย UV และ Ozone"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
-        - name: "06"
-          label: "ลูกค้าใช้บริการมากกว่า 500 ราย"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
-        - name: "07"
-          label: "พร้อมให้บริการลูกค้าโรงงานทุกขนาด"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
-        - name: "08"
-          label: "ผลิตมากกว่า 20+ ล้านลิตรต่อปี"
-          widget: object
-          collapsed: true
-          fields:
-            - { name: th, label: "ไทย", widget: string, required: true }
-            - { name: en, label: "English", widget: string, required: true }
-            - { name: zh, label: "中文", widget: string, required: true }
-            - { name: ja, label: "日本語", widget: string, required: true }
     - name: about
       label: "เกี่ยวกับเรา"
       file: "content/about.json"
       format: json
       fields:
+        - name: "08"
+          label: "ข้อความใต้วิดีโอ"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "09"
+          label: "ปุ่มเล่นวิดีโอ"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
         - name: "01"
           label: "เกี่ยวกับเรา"
           widget: object
@@ -397,6 +338,15 @@ collections:
       file: "content/products.json"
       format: json
       fields:
+        - name: "11"
+          label: "หน่วย 'ลิตร' ของถัง 18.9"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
         - name: "01"
           label: "สินค้า"
           widget: object
@@ -971,6 +921,15 @@ collections:
       file: "content/footer.json"
       format: json
       fields:
+        - name: "04"
+          label: "คำอธิบายบริษัท (footer)"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
         - name: "01"
           label: "ติดต่อ"
           widget: object
@@ -1075,6 +1034,33 @@ collections:
       file: "content/oem.json"
       format: json
       fields:
+        - name: "28"
+          label: "ช่องลองพิมพ์ชื่อแบรนด์"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "29"
+          label: "ชื่อแบรนด์ตัวอย่างบนฉลาก"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "30"
+          label: "สีฉลาก"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
         - name: "01"
           label: "ข้อความ 01: รับผลิตน้ำดื่ม OEM"
           widget: object

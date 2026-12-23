@@ -1,264 +1,349 @@
 (function () {
-  var app = document.getElementById('app');
-  var langMenu = document.getElementById('lang-menu');
-  var mobileMenu = document.getElementById('mobile-menu');
-  var langLabelEl = document.getElementById('lang-label');
-  var quoteForm = document.getElementById('quote-form');
-  var quoteSuccess = document.getElementById('quote-success');
-  var quoteFormWrap = document.getElementById('quote-form-wrap');
-  var quoteError = document.getElementById('quote-error');
-  var quoteSubmitBtn = document.getElementById('quote-submit-btn');
-  var lightbox = document.getElementById('lightbox');
-  var lightboxImg = document.getElementById('lightbox-img');
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  app.classList.add('js');
 
+  // ---- language ----
   var LANG_LABELS = { th: 'ไทย', en: 'EN', zh: '中文', ja: '日本語' };
   var TITLE_TH = 'น้ำดื่มเพชรทับทิม (Pettubtim Drinking Water)';
   var TITLE_OTHER = 'Pettubtim Drinking Water';
+  var langButtons = document.querySelectorAll('[data-set-lang]');
 
   function setLang(lang) {
     if (!LANG_LABELS[lang]) return;
     app.setAttribute('data-lang', lang);
     document.documentElement.setAttribute('lang', lang);
-    langLabelEl.textContent = LANG_LABELS[lang];
+    $('lang-label').textContent = LANG_LABELS[lang];
     document.title = lang === 'th' ? TITLE_TH : TITLE_OTHER;
     try { localStorage.setItem('ptt-lang', lang); } catch (e) {}
     // <option> labels and placeholders can't hold per-language spans, so
     // build.mjs puts each language in a data-i18n-<lang> attribute instead.
     // Option values stay Thai so the emailed form reads the same in any language.
-    var els = document.querySelectorAll('[data-i18n-' + lang + ']');
-    for (var i = 0; i < els.length; i++) {
-      var v = els[i].getAttribute('data-i18n-' + lang);
-      if (els[i].tagName === 'OPTION') els[i].textContent = v;
-      else els[i].setAttribute('placeholder', v);
-    }
-    closeLangMenu();
-  }
-
-  function toggleLangMenu(e) {
-    if (e) e.stopPropagation();
-    langMenu.hidden = !langMenu.hidden;
-  }
-  function closeLangMenu() { langMenu.hidden = true; }
-
-  function toggleMenu(e) {
-    if (e) e.stopPropagation();
-    mobileMenu.hidden = !mobileMenu.hidden;
-  }
-  function closeMenu() { mobileMenu.hidden = true; }
-
-  // Static site, no server of our own - submissions go to Formspree
-  // (https://formspree.io/f/xykrwyzq), which forwards them to info@pettubtim.com.
-  function submitQuote(e) {
-    if (e && e.preventDefault) e.preventDefault();
-
-    quoteError.hidden = true;
-    quoteSubmitBtn.disabled = true;
-
-    fetch(quoteForm.action, {
-      method: 'POST',
-      body: new FormData(quoteForm),
-      headers: { Accept: 'application/json' }
-    }).then(function (response) {
-      quoteSubmitBtn.disabled = false;
-      if (response.ok) {
-        quoteFormWrap.hidden = true;
-        quoteSuccess.hidden = false;
-      } else {
-        quoteError.hidden = false;
-      }
-    }).catch(function () {
-      quoteSubmitBtn.disabled = false;
-      quoteError.hidden = false;
+    document.querySelectorAll('[data-i18n-' + lang + ']').forEach(function (el) {
+      var v = el.getAttribute('data-i18n-' + lang);
+      if (el.tagName === 'OPTION') el.textContent = v;
+      else el.setAttribute('placeholder', v);
     });
+    langButtons.forEach(function (b) {
+      if (b.getAttribute('data-set-lang') === lang) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    drawLabel();
   }
-  function resetQuote() {
-    quoteForm.reset();
-    quoteError.hidden = true;
-    quoteSuccess.hidden = true;
-    quoteFormWrap.hidden = false;
-  }
-
-  function openLightbox(src) {
-    lightboxImg.src = src;
-    lightbox.hidden = false;
-  }
-  function closeLightbox() {
-    lightbox.hidden = true;
-    lightboxImg.src = '';
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+  langButtons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setLang(b.getAttribute('data-set-lang'));
+      toggle(langBtn, $('lang-menu'), false);
+      langBtn.focus();
+    });
   });
 
-  function toggleProcess(el) {
-    var card = el.closest('.process-card');
-    if (card) card.classList.toggle('open');
+  // ---- menus ----
+  var nav = $('nav');
+  var langBtn = $('lang-button');
+  var menuBtn = $('menu-button');
+  function toggle(btn, panel, open) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (btn === menuBtn) nav.classList.toggle('open', open);
   }
+  function closeAll() {
+    toggle(langBtn, $('lang-menu'), false);
+    toggle(menuBtn, $('mobile-menu'), false);
+  }
+  langBtn.addEventListener('click', function () {
+    var open = $('lang-menu').hidden;
+    closeAll();
+    toggle(langBtn, $('lang-menu'), open);
+  });
+  menuBtn.addEventListener('click', function () {
+    var open = $('mobile-menu').hidden;
+    closeAll();
+    toggle(menuBtn, $('mobile-menu'), open);
+  });
+  document.addEventListener('click', function (e) {
+    if (!nav.contains(e.target) || e.target.closest('#mobile-menu a')) closeAll();
+    else if (!e.target.closest('#lang')) toggle(langBtn, $('lang-menu'), false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var from = !$('lang-menu').hidden ? langBtn : !$('mobile-menu').hidden ? menuBtn : null;
+    closeAll();
+    if (from) from.focus();
+  });
 
-  window.toggleProcess = toggleProcess;
-  window.setLang = setLang;
-  window.toggleLangMenu = toggleLangMenu;
-  window.closeLangMenu = closeLangMenu;
-  window.toggleMenu = toggleMenu;
-  window.closeMenu = closeMenu;
-  window.submitQuote = submitQuote;
-  window.resetQuote = resetQuote;
-  window.openLightbox = openLightbox;
-  window.closeLightbox = closeLightbox;
+  // ---- video: the YouTube player only loads once someone asks for it ----
+  $('video').addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var frame = document.createElement('iframe');
+    frame.src = this.getAttribute('data-embed');
+    frame.title = 'Pettubtim video';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    var box = document.createElement('div');
+    box.className = this.className;
+    box.appendChild(frame);
+    this.replaceWith(box);
+    frame.focus();
+  });
+
+  // ---- quote form ----
+  // Static site, no server of our own - submissions go to Formspree (the form's
+  // action), which forwards them to info@pettubtim.com.
+  var form = $('quote-form');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('quote-submit-btn');
+    $('quote-error').hidden = true;
+    btn.disabled = true;
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        form.hidden = true;
+        $('quote-success').hidden = false;
+        $('quote-success').focus();
+      })
+      .catch(function () { $('quote-error').hidden = false; })
+      .then(function () { btn.disabled = false; });
+  });
+  $('quote-reset').addEventListener('click', function () {
+    form.reset();
+    $('quote-success').hidden = true;
+    form.hidden = false;
+    $('q-company').focus();
+  });
+  // Buttons that belong to one product pick it in the form on the way there.
+  document.querySelectorAll('[data-product]').forEach(function (a) {
+    a.addEventListener('click', function () { $('q-product').value = a.getAttribute('data-product'); });
+  });
+
+  // ---- certificate lightbox ----
+  var box = $('lightbox');
+  document.querySelectorAll('[data-lightbox]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('lightbox-img').src = b.getAttribute('data-lightbox');
+      $('lightbox-img').alt = b.getAttribute('data-alt');
+      box.showModal();
+    });
+  });
+  box.addEventListener('click', function (e) { if (e.target.id !== 'lightbox-img') box.close(); });
+
+  // ---- OEM label preview ----
+  function drawLabel() {
+    var input = $('oem-brand');
+    var name = input.value.trim() || input.placeholder;
+    document.querySelectorAll('.label-text').forEach(function (t) {
+      t.textContent = name;
+      t.setAttribute('font-size', 9);
+      var w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
+      if (w > 38) t.setAttribute('font-size', (9 * 38 / w).toFixed(2));
+    });
+  }
+  $('oem-brand').addEventListener('input', drawLabel);
+  document.querySelectorAll('[name="oem-color"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      document.querySelector('.oem-studio').style.setProperty('--label', r.value);
+    });
+  });
 
   var saved = null;
   try { saved = localStorage.getItem('ptt-lang'); } catch (e) {}
   if (saved && LANG_LABELS[saved]) setLang(saved);
+  drawLabel();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLabel);
 
-  initMotion();
-
-  // ---- motion: scroll reveal, counters, hero bubbles + tilt, nav, ripples ----
-  function initMotion() {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { app.setAttribute('data-motion', 'off'); return; }
-
-    // Scroll progress bar and the nav tightening once the page leaves the top.
-    var bar = document.createElement('div');
-    bar.className = 'scroll-progress';
-    bar.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(bar);
-    var nav = document.querySelector('.nav-wrap');
-    var ticking = false;
-    function onScroll() {
-      ticking = false;
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';
-      if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
-    }
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-    }, { passive: true });
-    onScroll();
-
-    // Rising bubbles behind the hero copy.
-    var hero = document.getElementById('home');
-    if (hero) {
-      var bubbles = document.createElement('div');
-      bubbles.className = 'hero-bubbles';
-      bubbles.setAttribute('aria-hidden', 'true');
-      var count = window.innerWidth < 640 ? 9 : 18;
-      for (var i = 0; i < count; i++) {
-        var b = document.createElement('span');
-        var size = 6 + Math.random() * 22;
-        b.className = 'hero-bubble';
-        b.style.width = b.style.height = size + 'px';
-        b.style.left = (Math.random() * 100) + '%';
-        b.style.setProperty('--bd', (9 + Math.random() * 10) + 's');
-        b.style.setProperty('--bdl', (-Math.random() * 18) + 's');
-        b.style.setProperty('--bx', (Math.random() * 80 - 40) + 'px');
-        b.style.setProperty('--bo', (0.35 + Math.random() * 0.45).toFixed(2));
-        bubbles.appendChild(b);
-      }
-      hero.insertBefore(bubbles, hero.querySelector('.hero-grid'));
-    }
-
-    // 3D tilt on the hero product card, desktop pointers only.
-    var card = document.querySelector('.hero-card');
-    if (card && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - 0.5;
-        var y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = 'perspective(900px) rotateY(' + (x * 10) + 'deg) rotateX(' + (-y * 10) + 'deg)';
-      });
-      card.addEventListener('mouseleave', function () { card.style.transform = ''; });
-    }
-
-    // Water-drop ripple from the click point on the main buttons.
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest && e.target.closest('.btn-primary-lg,.btn-primary,.btn-ghost-lg,.nav-cta,.btn-submit,.contact-cta,.mobile-menu-cta,.btn-soft');
-      if (!btn) return;
-      var r = btn.getBoundingClientRect();
-      var d = Math.max(r.width, r.height) * 2.2;
-      var dot = document.createElement('span');
-      dot.className = 'click-ripple';
-      dot.style.width = dot.style.height = d + 'px';
-      dot.style.left = (e.clientX - r.left) + 'px';
-      dot.style.top = (e.clientY - r.top) + 'px';
-      btn.appendChild(dot);
-      setTimeout(function () { dot.remove(); }, 700);
+  // ---- scroll: nav background, process pipe, current section, action bar ----
+  var steps = [].slice.call(document.querySelectorAll('.process-step'));
+  steps.forEach(function (s) {
+    var more = s.querySelector('.process-more');
+    more.addEventListener('click', function () {
+      more.setAttribute('aria-expanded', String(s.classList.toggle('open')));
     });
+  });
+  var pipe = document.querySelector('.process-steps');
+  var photos = document.querySelectorAll('.process-frame img');
+  var links = [].slice.call(document.querySelectorAll('.nav-links a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  var bar = $('action-bar');
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var vh = window.innerHeight;
+    nav.classList.toggle('scrolled', window.scrollY > 24);
 
-    if (!('IntersectionObserver' in window)) return;
-
-    // Scroll reveal. Elements are only hidden once JS has tagged them, so the
-    // page is fully visible if this script never runs. Each group staggers its
-    // children; the attribute is removed after the entrance so hover
-    // transforms aren't held back by the finished animation.
-    var groups = [
-      ['.hero-badge, .hero-title, .hero-lead, .hero-grid > div:first-child > div:nth-child(4), .hero-stats', 'up', 130, true],
-      ['.hero-grid > .relative', 'zoom', 0, false, 350],
-      ['.section-head, .products-head, .contact-section .container > div:first-child, .standards-section .container > div:nth-child(2)', 'up', 0],
-      ['.about-grid > :first-child', 'left', 0],
-      ['.about-grid > :last-child', 'right', 0],
-      ['.product-feature', 'zoom', 0],
-      ['.size-grid > *', 'up', 90, true],
-      ['.process-grid > *', 'up', 110, true],
-      ['.cert-grid > *', 'up', 120, true],
-      ['.clients-grid > *', 'zoom', 35, true],
-      ['.areas-grid > *', 'up', 60, true],
-      ['.faq-list > *', 'up', 70, true],
-      ['.quote-panel', 'up', 0],
-      ['.contact-grid > *', 'up', 140, true],
-      ['.footer-grid > *', 'up', 110, true]
-    ];
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        io.unobserve(en.target);
-        en.target.classList.add('in');
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    groups.forEach(function (g) {
-      var els = document.querySelectorAll(g[0]);
-      for (var i = 0; i < els.length; i++) {
-        var el = els[i];
-        if (el.hasAttribute('data-reveal')) continue;
-        el.setAttribute('data-reveal', g[1]);
-        var delay = (g[4] || 0) + (g[3] ? Math.min(i, 12) * g[2] : 0);
-        if (delay) el.style.setProperty('--rd', delay + 'ms');
-        el.addEventListener('animationend', function (e) {
-          if (e.target !== this) return;
-          this.removeAttribute('data-reveal');
-          this.classList.remove('in');
-          this.style.removeProperty('--rd');
-        });
-        io.observe(el);
-      }
+    var line = vh * 0.55;
+    var r = pipe.getBoundingClientRect();
+    pipe.style.setProperty('--fill', Math.max(0, Math.min(1, (line - r.top) / (r.height - 44))).toFixed(4));
+    var active = 0;
+    steps.forEach(function (s, i) {
+      var on = s.getBoundingClientRect().top < line;
+      s.classList.toggle('done', on);
+      if (on) active = i;
     });
+    photos.forEach(function (p, i) { p.classList.toggle('on', i === active); });
 
-    // Count the hero stats up from zero ("20M+" keeps its M and the + span).
-    var stats = document.querySelectorAll('.stat-num');
-    var sio = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        sio.unobserve(en.target);
-        setTimeout(countUp, 450, en.target);
+    var here = -1;
+    targets.forEach(function (t, i) {
+      var b = t.getBoundingClientRect();
+      if (b.top < vh * 0.4 && b.bottom > vh * 0.4) here = i;
+    });
+    links.forEach(function (a, i) { a.classList.toggle('current', i === here); });
+
+    var q = $('quote').getBoundingClientRect();
+    bar.classList.toggle('on', window.scrollY > vh * 0.8 && !(q.top < vh * 0.8 && q.bottom > vh * 0.3));
+  }
+  function queue() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  onScroll();
+
+  if (!reduce && window.matchMedia('(min-width:1021px)').matches) {
+    try { initWater(); } catch (e) { /* the still photo stays */ }
+  }
+
+  // ---- hero water ----
+  // The lake in the hero photo answers the pointer. A small height field is
+  // simulated in 2D (rings spread and die out), uploaded as a texture, and used
+  // to bend the photo below its waterline. Nothing runs while the water is calm
+  // or the hero is off screen, and any failure leaves the plain <img>.
+  function initWater() {
+    var scene = $('hero-scene');
+    var hero = $('home');
+    var img = scene.querySelector('img');
+    var HORIZON = 0.715;            // waterline, as a fraction of the photo height
+    var W = 256, H = 72;            // height field covers the photo below HORIZON
+    var a = new Float32Array(W * H), b = new Float32Array(W * H);
+    var pix = new Uint8Array(W * H * 4);
+    var canvas = document.createElement('canvas');
+    var gl = canvas.getContext('webgl', { alpha: false, antialias: false });
+    if (!gl) return;
+
+    var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
+    var FS = 'precision highp float;varying vec2 v;uniform sampler2D photo,wave;uniform vec4 crop;uniform float hz;' +
+      'void main(){vec2 u=crop.xy+v*crop.zw;float d=(u.y-hz)/(1.-hz);vec2 o=vec2(0.);float s=0.;' +
+      'if(d>0.){vec4 w=texture2D(wave,vec2(u.x,d));o=(w.rg-.5019608);' +
+      // keep the bottle itself still
+      'float bx=smoothstep(.645,.665,u.x)*(1.-smoothstep(.895,.915,u.x))*(1.-smoothstep(.925,.955,u.y));' +
+      'float k=smoothstep(0.,.12,d)*(1.-bx);o*=k;s=clamp(o.x*.4+o.y*.6,-.035,.2);}' +
+      'vec3 c=texture2D(photo,u+o*vec2(.045,.07)).rgb;gl_FragColor=vec4(c+s*vec3(.75,.95,1.),1.);}';
+    function shader(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    var prog = gl.createProgram();
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    function texture(unit, name) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+       [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (p) {
+        gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]);
       });
-    }, { threshold: 0.6 });
-    for (var s = 0; s < stats.length; s++) {
-      var node = stats[s].firstChild;
-      var m = node && node.nodeType === 3 && /^(\d+)(\D*)$/.exec(node.nodeValue.trim());
-      if (!m) continue;
-      stats[s]._count = { node: node, to: +m[1], suffix: m[2] };
-      node.nodeValue = '0' + m[2];
-      sio.observe(stats[s]);
+      gl.uniform1i(gl.getUniformLocation(prog, name), unit);
     }
-    function countUp(el) {
-      var c = el._count, start = null, dur = 1800;
-      function step(t) {
-        if (start === null) start = t;
-        var p = Math.min((t - start) / dur, 1);
-        var eased = 1 - Math.pow(1 - p, 3);
-        c.node.nodeValue = Math.round(c.to * eased) + c.suffix;
-        if (p < 1) requestAnimationFrame(step);
+    texture(0, 'photo');
+    texture(1, 'wave');
+    gl.uniform1f(gl.getUniformLocation(prog, 'hz'), HORIZON);
+    var uCrop = gl.getUniformLocation(prog, 'crop');
+    var crop = [0, 0, 1, 1];
+
+    // same framing as object-fit:cover; object-position:100% 50%
+    function size() {
+      var w = scene.clientWidth, h = scene.clientHeight;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      var s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      var cw = w / (img.naturalWidth * s), ch = h / (img.naturalHeight * s);
+      crop = [1 - cw, (1 - ch) / 2, cw, ch];
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform4fv(uCrop, crop);
+      draw();
+    }
+    function draw() {
+      for (var y = 0, i = 0; y < H; y++) {
+        for (var x = 0; x < W; x++, i++) {
+          var dx = a[y * W + Math.min(W - 1, x + 1)] - a[y * W + Math.max(0, x - 1)];
+          var dy = a[Math.min(H - 1, y + 1) * W + x] - a[Math.max(0, y - 1) * W + x];
+          pix[i * 4] = Math.max(0, Math.min(255, 128 + dx * 90));
+          pix[i * 4 + 1] = Math.max(0, Math.min(255, 128 + dy * 90));
+          pix[i * 4 + 3] = 255;
+        }
       }
-      requestAnimationFrame(step);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, pix);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    function step() {
+      var energy = 0;
+      for (var y = 1; y < H - 1; y++) {
+        for (var x = 1; x < W - 1; x++) {
+          var i = y * W + x;
+          var v = ((a[i - 1] + a[i + 1] + a[i - W] + a[i + W]) * 0.5 - b[i]) * 0.982;
+          b[i] = v;
+          if (v > energy) energy = v;
+        }
+      }
+      var t = a; a = b; b = t;
+      return energy;
+    }
+    function drop(u, d, power) {
+      var cx = u * W, cy = d * H, R = 6;
+      for (var y = Math.max(1, cy - R | 0); y < Math.min(H - 1, cy + R + 1); y++) {
+        for (var x = Math.max(1, cx - R | 0); x < Math.min(W - 1, cx + R + 1); x++) {
+          var q = Math.hypot(x - cx, y - cy) / R;
+          if (q < 1) a[y * W + x] -= power * (0.5 + 0.5 * Math.cos(q * Math.PI));
+        }
+      }
+      wake();
+    }
+    var running = false, visible = true, last = 0;
+    function wake() { if (!running && visible) { running = true; requestAnimationFrame(frame); } }
+    function frame(t) {
+      if (!visible) { running = false; return; }
+      if (t - last > 14) {
+        last = t;
+        var e = step();
+        draw();
+        if (e < 0.004) { running = false; return; }
+      }
+      requestAnimationFrame(frame);
+    }
+    function start() {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      size();
+      scene.appendChild(canvas);
+      window.addEventListener('resize', size);
+      canvas.addEventListener('webglcontextlost', function () { visible = false; canvas.remove(); });
+      new IntersectionObserver(function (en) {
+        if (!canvas.isConnected) return;
+        visible = en[0].isIntersecting;
+        if (visible) wake();
+      }).observe(hero);
+      var px = 0, py = 0;
+      hero.addEventListener('pointermove', function (e) {
+        var r = scene.getBoundingClientRect();
+        var u = crop[0] + (e.clientX - r.left) / r.width * crop[2];
+        var d = (crop[1] + (e.clientY - r.top) / r.height * crop[3] - HORIZON) / (1 - HORIZON);
+        if (d < 0.02 || Math.hypot(e.clientX - px, e.clientY - py) < 14) return;
+        px = e.clientX; py = e.clientY;
+        drop(u, d, 0.28);
+      });
+      // one drop on arrival shows that the water is live
+      setTimeout(function () { drop(0.5, 0.42, 1); }, 700);
+    }
+    if (img.complete && img.naturalWidth) start();
+    else img.addEventListener('load', start, { once: true });
   }
 })();
