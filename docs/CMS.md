@@ -62,6 +62,8 @@ npm run build && npm run serve    # terminal ที่ 2
 |---|---|---|
 | เมนูด้านบน / เมนูมือถือ | `content/header.json`, `content/menu.json` | ชื่อเมนู |
 | หน้าแรก / Hero | `content/home.json` | พาดหัว, คำโปรย, ปุ่ม, ตัวเลขสถิติ |
+| SEO หน้าแรก | `content/seo.json` | ชื่อบนแท็บ / หัวข้อใน Google, คำอธิบาย |
+| หน้าสินค้า | `content/pages.json` | เนื้อหาหน้า `/oem/` และ `/gallon/` (ภาษาไทย) |
 | เกี่ยวกับเรา | `content/about.json` | เนื้อหาบริษัท |
 | สินค้า | `content/products.json` | ถัง 18.9L + **รายการขนาดบรรจุ** (เพิ่ม/ลบขนาดได้) |
 | กระบวนการผลิต | `content/process.json` | **6 ขั้นตอน** (เพิ่ม/ลบ/สลับลำดับ/เปลี่ยนรูปได้ เลขขั้นตอนรันให้เอง) |

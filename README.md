@@ -1,24 +1,26 @@
 # น้ำดื่มตราเพชรทับทิม — เว็บไซต์
 
-เว็บ static ภาษาเดียวหน้าเดียว รองรับ 4 ภาษา (ไทย / English / 中文 / 日本語)
+เว็บ static รองรับ 4 ภาษา (ไทย `/` · English `/en/` · 中文 `/zh/` · 日本語 `/ja/`)
 deploy บน Cloudflare Workers
 
 ## โครงสร้าง
 
 ```
-src/index.html      โครงหน้าเว็บ (layout) — ไม่มีข้อความจริงอยู่ในนี้
+src/index.html      โครงหน้าแรก (layout) — ไม่มีข้อความจริงอยู่ในนี้
+src/page.html       โครงหน้าย่อยภาษาไทย: /oem/, /gallon/, /area/<slug>/
+src/partials/       ชิ้นส่วนที่ใช้ร่วมกัน และเนื้อหาเฉพาะของหน้าย่อยแต่ละแบบ
 content/*.json      ข้อความทุกภาษา + รายการโลโก้ลูกค้า / ขั้นตอนผลิต / ใบรับรอง / ขนาดบรรจุ
 css/style.css       สไตล์ทั้งหมด
-js/main.js          สลับภาษา, เมนู, ฟอร์ม, lightbox
+js/main.js          เมนู, ฟอร์ม, lightbox
 assets/             รูปภาพ
 admin/              หน้า /admin สำหรับแก้เนื้อหา (Sveltia CMS)
 build.mjs           ประกอบ src + content -> dist/
 dist/               ผลลัพธ์ที่ deploy จริง (ไม่ commit)
 ```
 
-`src/index.html` ไม่มีข้อความจริง มีแต่ token `{{t:home.02}}` ซึ่ง `build.mjs`
-แทนที่ด้วย `<span data-l="th">…</span><span data-l="en">…</span>…` ตอน build
-ทำให้ทุกภาษาอยู่ใน HTML ที่ส่งออกไปจริง — Google เห็นข้อความไทยครบ ไม่เสีย SEO
+`src/index.html` ไม่มีข้อความจริง มีแต่ token `{{t:home.02}}` ซึ่ง `build.mjs` แทนที่ด้วยข้อความ
+ของภาษานั้นตอน build ได้หน้าแรก 4 ไฟล์ ภาษาละ URL ลิงก์หากันด้วย `hreflang` ให้ Google
+แสดงหน้าภาษาที่ตรงกับผู้ค้น — คำอธิบาย token ทั้งหมดอยู่เหนือฟังก์ชัน `render` ใน `build.mjs`
 
 ## รันเครื่องตัวเอง
 
@@ -51,7 +53,7 @@ Plesk ดึงไฟล์จาก Git ได้อย่างเดียว
 `index.html` แล้ว (ย้ายไป `src/` ตั้งแต่ทำ CMS) — ดึง `master` ลง `httpdocs` ตรง ๆ เว็บจึงไม่เปลี่ยน
 
 `.github/workflows/deploy-plesk.yml` จะ build ทุกครั้งที่ push ขึ้น `master` แล้วเอา `dist/`
-(พร้อม `.htaccess`) ไปวางไว้ที่ branch `plesk` ให้ตั้ง Plesk → Git → Repository branch เป็น
+(พร้อม `.htaccess` ที่ `build.mjs` สร้าง) ไปวางไว้ที่ branch `plesk` ให้ตั้ง Plesk → Git → Repository branch เป็น
 `plesk`, deploy path เป็น `httpdocs` (ไม่ใช่ `httpdocs/dist`) และเปิด Automatic deployment
 
 ถ้า `content/*.json` มีข้อความภาษาใดภาษาหนึ่งหาย build จะ **fail พร้อมบอกว่า key ไหน**
@@ -61,7 +63,13 @@ Plesk ดึงไฟล์จาก Git ได้อย่างเดียว
 
 - `build.mjs` สร้าง `robots.txt` และ `sitemap.xml` ลง `dist/` ทุกครั้งที่ build
   โดเมนหลักตั้งไว้ที่ค่าคงที่ `SITE_URL` ใน `build.mjs` (ตอนนี้ `https://www.pettubtim.com`)
-  ถ้าย้ายโดเมนให้แก้ที่เดียวตรงนั้น แล้วแก้ค่า `canonical` / `og:*` ใน `src/index.html` ให้ตรงกัน
+  ถ้าย้ายโดเมนให้แก้ตรงนั้น แล้วแก้ URL ใน JSON-LD และ `og:image` ของ `src/index.html` กับ `src/page.html`
+- **Title / description ของหน้าแรก** อยู่ใน `content/seo.json` (แก้ได้ใน /admin) ชื่อเว็บที่ Google
+  แสดงเหนือผลค้นหาเป็นคนละค่า คือ `WebSite.name` ใน JSON-LD ของ `src/index.html`
+- **หน้าสินค้า** `/oem/` และ `/gallon/` — ข้อความอยู่ใน `content/pages.json` ราคาและขั้นตอน OEM
+  ดึงจาก `content/oem.json` ชุดเดียวกับหน้าแรก (ยกเว้นยอดเงินในตารางตัวอย่าง อยู่ใน `src/partials/oem-bill.html`)
+- **Redirect 301 จาก URL เว็บเก่า** (`/about-us`, `/contact-us`) อยู่ที่ `REDIRECTS` ใน `build.mjs`
+  ซึ่งเขียนทั้ง `.htaccess` (Plesk) และ `_redirects` (Cloudflare) เจอ URL เก่าเพิ่มให้ใส่ตรงนั้น
 - `wrangler.jsonc` ตั้ง `not_found_handling: "single-page-application"` — ทุก path
   ที่ไม่มีไฟล์จริงจะเสิร์ฟ `index.html` (HTTP 200) แทน 404 กันปัญหา Google Ads ตีกลับ
   ว่า "ปลายทางใช้งานไม่ได้ 404" เวลา Final URL มี tracking path หรือ path แปลกปลอมติดมา
@@ -69,7 +77,7 @@ Plesk ดึงไฟล์จาก Git ได้อย่างเดียว
   (Organization + LocalBusiness) สำหรับ rich result และ local SEO — แก้ที่อยู่/เบอร์/เวลาทำการ
   ในบล็อก `application/ld+json` ให้ตรงกับ `content/contact.json` ถ้ามีการเปลี่ยน
 
-- **หน้าพื้นที่ (local SEO)** — `content/areas.json` + `src/area.html` สร้างหน้า
+- **หน้าพื้นที่ (local SEO)** — `content/areas.json` + `src/page.html` สร้างหน้า
   `/area/<slug>/` ภาษาไทยหนึ่งหน้าต่อหนึ่ง keyword (น้ำดื่มฉะเชิงเทรา/แปดริ้ว, ชลบุรี, อมตะ, เวลโกรว์,
   เกตเวย์, บางพลี, เอเชีย, ทีเอฟดี) พร้อม title/description/H1/FAQ ของตัวเอง, JSON-LD
   (Service + BreadcrumbList + FAQPage) และถูกใส่ใน `sitemap.xml` อัตโนมัติ หน้าแรกลิงก์ไปทุกหน้า

@@ -45,18 +45,18 @@
       <a class="nav-logo" href="/"><img src="/assets/logo_color.png" width="724" height="165" alt="น้ำดื่มเพชรทับทิม"></a>
       <div class="nav-tools" style="margin-left:auto">
         <a class="area-nav-phone" href="tel:038595888">038-595-888</a>
-        <a class="btn btn-sm nav-cta" href="/#quote">ขอใบเสนอราคา</a>
+        <a class="btn btn-sm nav-cta" href="{{a.quote}}">ขอใบเสนอราคา</a>
       </div>
     </div>
   </header>
 
   <section class="area-hero">
     <div class="container">
-      <nav class="area-crumbs" aria-label="breadcrumb"><a href="/">หน้าแรก</a> › <a href="/#areas">พื้นที่ให้บริการ</a> › <span>{{a.place}}</span></nav>
+      <nav class="area-crumbs" aria-label="breadcrumb"><a href="/">หน้าแรก</a> › {{a.crumbs}}</nav>
       <h1 class="area-title">{{a.h1}}</h1>
       <p class="hero-lead">{{a.lead}}</p>
       <div class="hero-actions">
-        <a class="btn btn-lg" href="/#quote">ขอใบเสนอราคาฟรี</a>
+        <a class="btn btn-lg" href="{{a.quote}}">ขอใบเสนอราคาฟรี</a>
         <a class="btn btn-lg btn-plain" href="tel:038595888">โทร 038-595-888</a>
       </div>
     </div>
@@ -67,26 +67,7 @@
       <article class="area-body">
         {{a.paragraphs}}
 
-        <h2 class="area-h2">พื้นที่ใกล้เคียงที่เราจัดส่ง</h2>
-        <ul class="area-chips">{{a.nearby}}</ul>
-
-        <h2 class="area-h2">ขนาดบรรจุที่มีจำหน่าย</h2>
-        <ul class="shelf">
-          {{#each products.sizes}}
-          <li class="shelf-item">
-            <svg class="shelf-art" style="--cm:{{it.cm}}" viewBox="{{it.box}}" aria-hidden="true"><use href="#pack-{{it.art}}"></use></svg>
-            <span class="shelf-vol">{{it.volume}} <small>{{it.unit}}</small></span>
-            <span class="shelf-name">{{t.name}}</span>
-            <span class="shelf-pack">{{t.pack}}</span>
-          </li>
-          {{/each}}
-          <li class="shelf-item">
-            <svg class="shelf-art" style="--cm:49" viewBox="0 0 270 490" aria-hidden="true"><use href="#pack-gallon"></use></svg>
-            <span class="shelf-vol">18.9 <small>ลิตร</small></span>
-            <span class="shelf-name">น้ำดื่มถัง</span>
-            <span class="shelf-pack">ถังโพลีคาร์บอเนต ส่งและเปลี่ยนถังถึงที่</span>
-          </li>
-        </ul>
+        {{a.body}}
 
         <h2 class="area-h2">คำถามที่พบบ่อย</h2>
         <div class="area-faq">{{a.faq}}</div>
@@ -94,16 +75,9 @@
 
       <aside class="area-aside">
         <div class="area-card cut-md">
-          <div class="h3">ทำไมโรงงานเลือกเพชรทับทิม</div>
-          <ul class="ticks">
-            <li>โรงงานผลิตน้ำดื่มมากว่า 30 ปี ตั้งแต่ พ.ศ. 2536</li>
-            <li>รับรอง ISO 22000:2018 · HACCP · GHPs</li>
-            <li>กรอง RO ฆ่าเชื้อ UV และ Ozone</li>
-            <li>กำลังผลิตกว่า 20 ล้านลิตรต่อปี</li>
-            <li>ส่งน้ำถึงโรงงานและเปลี่ยนถังด้วยรถของบริษัทเอง</li>
-            <li>ไม่ต้องมัดจำถังเมื่อมีทะเบียนบริษัท</li>
-          </ul>
-          <a class="btn" href="/#quote">ขอใบเสนอราคา</a>
+          <div class="h3">{{a.points_title}}</div>
+          <ul class="ticks">{{a.points}}</ul>
+          <a class="btn" href="{{a.quote}}">ขอใบเสนอราคา</a>
         </div>
         <div class="area-card cut-md">
           <div class="h3">ติดต่อสั่งน้ำดื่ม</div>
@@ -119,7 +93,9 @@
     </div>
 
     <div class="container">
-      <h2 class="area-h2">พื้นที่ให้บริการอื่น</h2>
+      <h2 class="area-h2">สินค้าและบริการ</h2>
+      <ul class="area-chips">{{a.products}}</ul>
+      <h2 class="area-h2">{{a.others_title}}</h2>
       <ul class="area-chips">{{a.others}}</ul>
     </div>
   </main>

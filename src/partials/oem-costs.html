@@ -1,0 +1,9 @@
+<div class="oem-costs">
+  {{#each oem.costs}}
+  <div class="oem-cost oem-cost-{{it.when}}">
+    <p class="oem-cost-name">{{t.name}} <span class="oem-when">{{t.whenLabel}}</span></p>
+    <p class="oem-cost-amount"><small>{{t.prefix}}</small> {{t.amount}} <small>{{t.unit}}</small></p>
+    <p class="body-sm">{{t.note}}</p>
+  </div>
+  {{/each}}
+</div>
