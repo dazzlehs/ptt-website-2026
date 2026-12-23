@@ -1471,12 +1471,6 @@ collections:
                 - { name: en, label: "English", widget: string, required: true }
                 - { name: zh, label: "中文", widget: string, required: true }
                 - { name: ja, label: "日本語", widget: string, required: true }
-        - name: bottles
-          label: "ขวด"
-          widget: list
-          collapsed: true
-          fields:
-            - { name: volume, label: "ขนาด (มล.)", widget: string }
     - name: faq
       label: "คำถามที่พบบ่อย (หน้าแรก)"
       file: "content/faq.json"

@@ -219,9 +219,10 @@ button{cursor:pointer}
 .oem-price strong{font:700 clamp(72px,8vw,116px)/1 var(--display);letter-spacing:-.03em}
 .ticks-row{display:flex;flex-wrap:wrap;gap:8px 26px}
 .oem-studio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:center;--label:#1AB1E7;--label-bg:#fff;--label-ink:#06263F;--label-mark:var(--label);--cap:#1AB1E7}
-.oem-bottles{display:flex;align-items:flex-end;gap:14px}
 .oem-bottle{text-align:center;font:600 18px/1 var(--display)}
-.oem-bottle svg{height:calc(var(--cm) * clamp(16px,1.35vw,20px));width:auto;margin:0 auto 14px;filter:drop-shadow(0 24px 22px rgba(3,22,58,.45))}
+.oem-photo{position:relative;height:clamp(440px,39vw,570px);aspect-ratio:800/1940;margin:0 auto 14px;filter:drop-shadow(0 22px 22px rgba(3,22,58,.4))}
+.oem-photo>*{position:absolute;inset:0;width:100%;height:100%}
+.oem-photo>img{pointer-events:none}
 .label-fill,.label-bg,.label-mark,.cap-fill,.label-text{transition:fill .25s}
 .label-fill{fill:var(--label)}
 .label-bg{fill:var(--label-bg)}
@@ -468,7 +469,6 @@ button{cursor:pointer}
   .clients-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px}
   .client{height:60px}
   .oem-studio{grid-template-columns:1fr}
-  .oem-bottles{justify-content:center}
   .oem-cost-name{flex-direction:column;gap:0}
   .oem-cost-amount{line-height:1.15;margin-block:4px 6px}
   .oem-cta,.oem-cta .btn{width:100%}

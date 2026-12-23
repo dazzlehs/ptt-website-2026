@@ -358,26 +358,25 @@
         </div>
         <!-- Visitors try a name, logo and colours on the bottle; nothing is sent -->
         <div class="oem-studio">
-          <div class="oem-bottles" id="oem-bottles">
-            {{#each oem.bottles}}
-            <div class="oem-bottle" style="--cm:{{it.cm}}">
-              <svg viewBox="{{it.box}}" aria-hidden="true">
-                <path d="{{it.body}}" fill="rgba(190,230,250,.26)" stroke="rgba(214,240,253,.85)" stroke-width="1"></path>
-                <path d="{{it.ribs}}" fill="none" stroke="rgba(214,240,253,.45)" stroke-width=".9"></path>
-                <path d="{{it.shine}}" stroke="rgba(255,255,255,.6)" stroke-width="2.2" stroke-linecap="round"></path>
-                <path class="cap-fill" d="{{it.capPath}}"></path>
-                <path d="{{it.capLines}}" stroke="rgba(6,38,63,.16)" stroke-width=".7"></path>
-                <rect class="label-bg" x="8.6" y="{{it.labelY}}" width="42.8" height="{{it.labelH}}"></rect>
-                <path class="label-fill label-band" d="{{it.bands}}"></path>
-                <g transform="{{it.fit}}">
+          <!-- Photo of the real 350 ml bottle, a drawn cap and label in the chosen colours,
+               then the photo's own light and shade on top. Drawn in the photo's pixels. -->
+          <div class="oem-bottle" id="oem-bottle">
+            <div class="oem-photo">
+              <img src="assets/oem-bottle.webp" width="500" height="1212" alt="" loading="lazy">
+              <svg viewBox="40 60 800 1940" aria-hidden="true">
+                <defs><path id="oem-arc" d="M10.500 7.200Q30 10.800 49.500 7.200"></path></defs>
+                <path class="cap-fill" d="M426 77L512 81L550 85L570 89L582 93L591 97L597 101L600 105L603 109L604 113L605 117L605 121L605 125L605 129L606 133L606 137L606 141L606 145L607 149L607 153L607 157L607 161L607 165L608 169L608 173L608 177L608 181L608 185L608 189L609 193L609 197L609 201L609 205L610 209L610 213L610 217L611 221L611 225L612 229L610 233L607 237L601 241L594 245L586 249L559 253L500 257L432 261L432 261L336 261L336 261L268 257L251 253L246 249L237 245L230 241L228 237L227 233L227 229L228 225L228 221L228 217L229 213L229 209L229 205L229 201L230 197L230 193L230 189L230 185L230 181L231 177L231 173L231 169L231 165L231 161L231 157L231 153L231 149L231 145L231 141L231 137L231 133L231 129L232 125L232 121L233 117L235 113L236 109L240 105L247 101L256 97L270 93L284 89L306 85L333 81L383 77z"></path>
+                <path class="label-bg" d="M64 796A372 60 0 0 0 807 796L811 816L811 836L811 856L810 876L809 895L808 915L806 935L801 955L798 975L798 995L801 1014L809 1034L813 1054L813 1074L812 1094L812 1114L811 1133L804 1153L802 1173L803 1193L811 1213L812 1233L811 1252L813 1272L814 1292L815 1312A375 74 0 0 1 64 1312L64 1312L65 1292L65 1272L65 1252L65 1233L68 1213L72 1193L71 1173L65 1153L63 1133L61 1114L60 1094L60 1074L60 1054L60 1034L63 1014L65 995L64 975L61 955L59 935L57 915L56 895L55 876L54 856L53 836L55 816z"></path>
+                <path class="label-fill label-band" d="M64 796A372 60 0 0 0 807 796L811 826A379 60 0 0 1 53 826zM65 1282A374 74 0 0 0 813 1282L815 1312A375 74 0 0 1 64 1312z"></path>
+                <g transform="translate(436 1121) scale(17.3) translate(-30 0)">
                   <path class="label-mark label-gem" d="M25-11.200h10l3.600 4.500L30 2.300l-8.600-9z"></path>
                   <image class="label-logo" x="12" y="-11.500" width="36" height="13"></image>
-                  <text class="label-text" x="30" y="9" text-anchor="middle" font-size="6">{{it.brand}}</text>
+                  <text class="label-text" text-anchor="middle" font-size="6"><textPath href="#oem-arc" startOffset="50%">{{th:oem.29}}</textPath></text>
                 </g>
               </svg>
-              <span>{{it.volume}} ml</span>
+              <img src="assets/oem-bottle-shade.webp" width="500" height="1212" alt="" loading="lazy">
             </div>
-            {{/each}}
+            <span>350 ml</span>
           </div>
           <div class="oem-controls">
             <label class="oem-name"><span>{{t:oem.28}}</span>
@@ -411,13 +410,13 @@
             </fieldset>
             <fieldset class="oem-colors" data-var="cap">
               <legend>{{t:oem.36}}</legend>
+              <label style="--swatch:#22262B"><input type="radio" name="oem-cap" value="#22262B" aria-label="ดำ / Black"></label>
               <label style="--swatch:#FFFFFF"><input type="radio" name="oem-cap" value="#FFFFFF" aria-label="ขาว / White"></label>
-              <label style="--swatch:#1AB1E7"><input type="radio" name="oem-cap" value="#1AB1E7" checked aria-label="ฟ้า / Blue"></label>
+              <label style="--swatch:#1AB1E7"><input type="radio" name="oem-cap" value="#1AB1E7" checked aria-label="ฟ้า / Light blue"></label>
+              <label style="--swatch:#1557C8"><input type="radio" name="oem-cap" value="#1557C8" aria-label="น้ำเงิน / Blue"></label>
+              <label style="--swatch:#13264D"><input type="radio" name="oem-cap" value="#13264D" aria-label="กรมท่า / Navy"></label>
               <label style="--swatch:#C4103D"><input type="radio" name="oem-cap" value="#C4103D" aria-label="แดง / Red"></label>
               <label style="--swatch:#1E8A5A"><input type="radio" name="oem-cap" value="#1E8A5A" aria-label="เขียว / Green"></label>
-              <label style="--swatch:#E0A21B"><input type="radio" name="oem-cap" value="#E0A21B" aria-label="ทอง / Gold"></label>
-              <label style="--swatch:#22303C"><input type="radio" name="oem-cap" value="#22303C" aria-label="ดำ / Black"></label>
-              <label class="swatch-any"><input type="color" value="#1ab1e7" aria-label="เลือกสีเอง / Custom colour" title="เลือกสีเอง / Custom colour"></label>
             </fieldset>
             <p class="oem-meta">{{t:oem.06}}: {{t:oem.07}}, {{t:oem.08}}</p>
           </div>

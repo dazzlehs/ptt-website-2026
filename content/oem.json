@@ -181,14 +181,6 @@
       }
     }
   ],
-  "bottles": [
-    {
-      "volume": "350"
-    },
-    {
-      "volume": "600"
-    }
-  ],
   "costs": [
     {
       "amount": {

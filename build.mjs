@@ -48,7 +48,6 @@ function bottle(ml) {
     cm: +(b.cm * Math.cbrt(ml / near)).toFixed(1),
     box: `5 0 50 ${Math.ceil(b.height + 1)}`,
     capPath: box(capR, 0, capH, 1.5),
-    capLines: [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75].map((x) => `M${+(30 + x * capR).toFixed(1)} 2v${+(capH - 4).toFixed(1)}`).join(''),
     bands: `M8.6 ${labelY}h42.8v1.7H8.6zM8.6 ${+(end - 1.7).toFixed(1)}h42.8v1.7H8.6z`,
     // label artwork is laid out around (30, 0) for a label 30 units high
     fit: `translate(30 ${+(labelY + labelH / 2).toFixed(1)}) scale(${+(labelH / 30).toFixed(2)}) translate(-30 0)`,
@@ -76,9 +75,6 @@ for (const s of data.products?.sizes || []) {
   s.cm = s.art === 'cup' ? 8.5 : 49;
 }
 (data.process?.items || []).forEach((s, i) => { s.n = i + 1; });
-for (const s of data.oem?.bottles || []) {
-  Object.assign(s, bottle(parseFloat(s.volume)), { brand: data.oem['29'].th });
-}
 
 const escapeHTML = (v) =>
   String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -136,13 +136,13 @@
     var name = input.value.trim() || input.placeholder;
     // a logo with no typed name takes the whole label
     var alone = !!logoURL && !input.value.trim();
-    $('oem-bottles').classList.toggle('has-logo', !!logoURL);
-    $('oem-bottles').classList.toggle('logo-only', alone);
+    $('oem-bottle').classList.toggle('has-logo', !!logoURL);
+    $('oem-bottle').classList.toggle('logo-only', alone);
     document.querySelectorAll('.label-logo').forEach(function (im) {
       im.setAttribute('height', alone ? 23 : 13);
     });
     document.querySelectorAll('.label-text').forEach(function (t) {
-      t.textContent = name;
+      t.querySelector('textPath').textContent = name;
       t.setAttribute('font-size', 8);
       var w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
       if (w > 38) t.setAttribute('font-size', (8 * 38 / w).toFixed(2));
@@ -211,17 +211,18 @@
   document.querySelectorAll('.oem-colors').forEach(function (set) {
     var name = set.getAttribute('data-var');
     var any = set.querySelector('.swatch-any');
-    var picker = any.querySelector('input');
+    var picker = any && any.querySelector('input');   // caps come in stock colours only
     set.querySelectorAll('[type="radio"]').forEach(function (r) {
       r.addEventListener('change', function () {
+        paint(name, r.value);
+        if (!any) return;
         any.classList.remove('on');
         any.style.removeProperty('--swatch');
         if (r.value !== 'none') picker.value = r.value.toLowerCase();
-        paint(name, r.value);
       });
       if (r.checked) paint(name, r.value);   // browsers may restore a choice on reload
     });
-    picker.addEventListener('input', function () {
+    if (any) picker.addEventListener('input', function () {
       set.querySelectorAll('[type="radio"]').forEach(function (r) { r.checked = false; });
       any.classList.add('on');
       any.style.setProperty('--swatch', picker.value);
