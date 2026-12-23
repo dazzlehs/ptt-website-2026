@@ -179,9 +179,49 @@
     showLogo(null);
     logoInput.focus();
   });
-  document.querySelectorAll('[name="oem-color"]').forEach(function (r) {
-    r.addEventListener('change', function () {
-      document.querySelector('.oem-studio').style.setProperty('--label', r.value);
+
+  // Colours: each fieldset drives one CSS variable, from a preset or the picker.
+  var studio = document.querySelector('.oem-studio');
+  var colours = {};
+  function luminance(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.substr(i, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a, b) {
+    a = luminance(a) + 0.05; b = luminance(b) + 0.05;
+    return Math.max(a, b) / Math.min(a, b);
+  }
+  function paint(name, value) {
+    colours[name] = value;
+    studio.style.setProperty('--' + name, value);
+    var bg = colours['label-bg'], band = colours.label;
+    if (!bg || !band) return;
+    // keep the name and the diamond readable on whatever background is chosen
+    var ink = contrast('#06263F', bg) >= contrast('#FFFFFF', bg) ? '#06263F' : '#FFFFFF';
+    studio.style.setProperty('--label-ink', ink);
+    studio.style.setProperty('--label-mark', contrast(band, bg) < 1.5 ? ink : band);
+  }
+  document.querySelectorAll('.oem-colors').forEach(function (set) {
+    var name = set.getAttribute('data-var');
+    var any = set.querySelector('.swatch-any');
+    var picker = any.querySelector('input');
+    set.querySelectorAll('[type="radio"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        any.classList.remove('on');
+        any.style.removeProperty('--swatch');
+        picker.value = r.value.toLowerCase();
+        paint(name, r.value);
+      });
+      if (r.checked) paint(name, r.value);   // browsers may restore a choice on reload
+    });
+    picker.addEventListener('input', function () {
+      set.querySelectorAll('[type="radio"]').forEach(function (r) { r.checked = false; });
+      any.classList.add('on');
+      any.style.setProperty('--swatch', picker.value);
+      paint(name, picker.value);
     });
   });
 

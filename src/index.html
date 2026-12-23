@@ -356,23 +356,23 @@
             {{#each oem.reasons}}<li>{{t.title}}</li>{{/each}}
           </ul>
         </div>
-        <!-- Visitors type a name and see it on the label -->
+        <!-- Visitors try a name, logo and colours on the bottle; nothing is sent -->
         <div class="oem-studio">
           <div class="oem-bottles" id="oem-bottles">
             {{#each oem.bottles}}
             <div class="oem-bottle oem-bottle-{{it.height}}">
               <svg viewBox="0 0 60 170" aria-hidden="true">
-                <rect class="label-fill" x="21" y="0" width="18" height="11" rx="2.5"></rect>
-                <rect class="label-fill" x="19" y="10" width="22" height="4" rx="1.5"></rect>
+                <rect class="cap-fill" x="21" y="0" width="18" height="11" rx="2.5"></rect>
+                <rect class="cap-fill" x="19" y="10" width="22" height="4" rx="1.5"></rect>
                 <path d="M23 14h14v8c0 7 15 11 15 25v110c0 7-5 12-12 12H20c-7 0-12-5-12-12V47c0-14 15-18 15-25z" fill="rgba(190,230,250,.26)" stroke="rgba(214,240,253,.85)" stroke-width="1.2"></path>
                 <path d="M9 58h42M9 66h42M9 136h42M9 144h42" stroke="rgba(214,240,253,.4)" stroke-width="1"></path>
                 <path d="M14 54v100" stroke="rgba(255,255,255,.5)" stroke-width="2.4" stroke-linecap="round"></path>
-                <rect x="8.6" y="76" width="42.8" height="50" fill="#fff"></rect>
+                <rect class="label-bg" x="8.6" y="76" width="42.8" height="50"></rect>
                 <rect class="label-fill" x="8.6" y="76" width="42.8" height="7"></rect>
-                <path class="label-fill label-gem" d="M25.5 89h9l3 4-7.5 8.5-7.5-8.5z"></path>
+                <path class="label-mark label-gem" d="M25.5 89h9l3 4-7.5 8.5-7.5-8.5z"></path>
                 <image class="label-logo" x="12" y="85.5" width="36" height="19"></image>
                 <text class="label-text" x="30" y="113" text-anchor="middle" font-size="6">{{it.brand}}</text>
-                <path class="label-fill label-rule" d="M20 119h20v1.6H20z" opacity=".5"></path>
+                <path class="label-mark label-rule" d="M20 119h20v1.6H20z" opacity=".5"></path>
               </svg>
               <span>{{it.volume}} ml</span>
             </div>
@@ -387,13 +387,35 @@
               <p class="oem-logo-error" id="oem-logo-error" role="alert" hidden>{{t:oem.34}}</p>
               <p class="oem-meta">{{t:oem.33}}</p>
             </div>
-            <fieldset class="oem-colors">
+            <fieldset class="oem-colors" data-var="label-bg">
+              <legend>{{t:oem.35}}</legend>
+              <label style="--swatch:#FFFFFF"><input type="radio" name="oem-label-bg" value="#FFFFFF" checked aria-label="ขาว / White"></label>
+              <label style="--swatch:#1AB1E7"><input type="radio" name="oem-label-bg" value="#1AB1E7" aria-label="ฟ้า / Blue"></label>
+              <label style="--swatch:#C4103D"><input type="radio" name="oem-label-bg" value="#C4103D" aria-label="แดง / Red"></label>
+              <label style="--swatch:#1E8A5A"><input type="radio" name="oem-label-bg" value="#1E8A5A" aria-label="เขียว / Green"></label>
+              <label style="--swatch:#E0A21B"><input type="radio" name="oem-label-bg" value="#E0A21B" aria-label="ทอง / Gold"></label>
+              <label style="--swatch:#22303C"><input type="radio" name="oem-label-bg" value="#22303C" aria-label="ดำ / Black"></label>
+              <label class="swatch-any"><input type="color" value="#ffffff" aria-label="เลือกสีเอง / Custom colour" title="เลือกสีเอง / Custom colour"></label>
+            </fieldset>
+            <fieldset class="oem-colors" data-var="label">
               <legend>{{t:oem.30}}</legend>
-              <label style="--swatch:#1AB1E7"><input type="radio" name="oem-color" value="#1AB1E7" checked aria-label="ฟ้า / Blue"></label>
-              <label style="--swatch:#C4103D"><input type="radio" name="oem-color" value="#C4103D" aria-label="แดง / Red"></label>
-              <label style="--swatch:#1E8A5A"><input type="radio" name="oem-color" value="#1E8A5A" aria-label="เขียว / Green"></label>
-              <label style="--swatch:#E0A21B"><input type="radio" name="oem-color" value="#E0A21B" aria-label="ทอง / Gold"></label>
-              <label style="--swatch:#22303C"><input type="radio" name="oem-color" value="#22303C" aria-label="ดำ / Black"></label>
+              <label style="--swatch:#FFFFFF"><input type="radio" name="oem-label" value="#FFFFFF" aria-label="ขาว / White"></label>
+              <label style="--swatch:#1AB1E7"><input type="radio" name="oem-label" value="#1AB1E7" checked aria-label="ฟ้า / Blue"></label>
+              <label style="--swatch:#C4103D"><input type="radio" name="oem-label" value="#C4103D" aria-label="แดง / Red"></label>
+              <label style="--swatch:#1E8A5A"><input type="radio" name="oem-label" value="#1E8A5A" aria-label="เขียว / Green"></label>
+              <label style="--swatch:#E0A21B"><input type="radio" name="oem-label" value="#E0A21B" aria-label="ทอง / Gold"></label>
+              <label style="--swatch:#22303C"><input type="radio" name="oem-label" value="#22303C" aria-label="ดำ / Black"></label>
+              <label class="swatch-any"><input type="color" value="#1ab1e7" aria-label="เลือกสีเอง / Custom colour" title="เลือกสีเอง / Custom colour"></label>
+            </fieldset>
+            <fieldset class="oem-colors" data-var="cap">
+              <legend>{{t:oem.36}}</legend>
+              <label style="--swatch:#FFFFFF"><input type="radio" name="oem-cap" value="#FFFFFF" aria-label="ขาว / White"></label>
+              <label style="--swatch:#1AB1E7"><input type="radio" name="oem-cap" value="#1AB1E7" checked aria-label="ฟ้า / Blue"></label>
+              <label style="--swatch:#C4103D"><input type="radio" name="oem-cap" value="#C4103D" aria-label="แดง / Red"></label>
+              <label style="--swatch:#1E8A5A"><input type="radio" name="oem-cap" value="#1E8A5A" aria-label="เขียว / Green"></label>
+              <label style="--swatch:#E0A21B"><input type="radio" name="oem-cap" value="#E0A21B" aria-label="ทอง / Gold"></label>
+              <label style="--swatch:#22303C"><input type="radio" name="oem-cap" value="#22303C" aria-label="ดำ / Black"></label>
+              <label class="swatch-any"><input type="color" value="#1ab1e7" aria-label="เลือกสีเอง / Custom colour" title="เลือกสีเอง / Custom colour"></label>
             </fieldset>
             <p class="oem-meta">{{t:oem.06}}: {{t:oem.07}}, {{t:oem.08}}</p>
           </div>
