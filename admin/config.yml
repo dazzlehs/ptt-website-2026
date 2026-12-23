@@ -464,6 +464,83 @@ collections:
               - { name: en, label: "English", widget: string, required: true }
               - { name: zh, label: "中文", widget: string, required: true }
               - { name: ja, label: "日本語", widget: string, required: true }
+    - name: delivery
+      label: "บริการจัดส่ง"
+      file: "content/delivery.json"
+      format: json
+      fields:
+        - name: "01"
+          label: "หัวข้อเล็ก"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "02"
+          label: "หัวข้อใหญ่"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "03"
+          label: "โรงงาน: ชื่อ"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "04"
+          label: "โรงงาน: คำอธิบาย"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "05"
+          label: "สำนักงาน: ชื่อ"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "06"
+          label: "สำนักงาน: คำอธิบาย"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "07"
+          label: "บ้าน: ชื่อ"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
+        - name: "08"
+          label: "บ้าน: คำอธิบาย"
+          widget: object
+          collapsed: true
+          fields:
+            - { name: th, label: "ไทย", widget: string, required: true }
+            - { name: en, label: "English", widget: string, required: true }
+            - { name: zh, label: "中文", widget: string, required: true }
+            - { name: ja, label: "日本語", widget: string, required: true }
     - name: process
       label: "กระบวนการผลิต"
       file: "content/process.json"
@@ -1113,6 +1190,8 @@ collections:
           - { name: h1, label: "หัวข้อหลัก (H1)", widget: string, required: true }
           - { name: lead, label: "คำโปรยใต้หัวข้อ", widget: text, required: true }
           - { name: paragraphs, label: "เนื้อหา (ย่อหน้า)", widget: list, field: { name: p, label: "ย่อหน้า", widget: text } }
+          - { name: photo, label: "รูปภาพในหน้า (แนวนอน 4:3)", widget: image, media_folder: "/assets", public_folder: "assets", required: false }
+          - { name: photo_alt, label: "คำอธิบายรูป (สำหรับ SEO / screen reader)", widget: string, required: false }
           - { name: nearby, label: "พื้นที่ใกล้เคียง", widget: list, field: { name: n, label: "ชื่อพื้นที่", widget: string } }
           - name: faq
             label: "คำถามที่พบบ่อย"
