@@ -221,7 +221,7 @@ button{cursor:pointer}
 .oem-studio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:center;--label:#1AB1E7;--label-bg:#fff;--label-ink:#06263F;--label-mark:var(--label);--cap:#1AB1E7}
 .oem-bottles{display:flex;align-items:flex-end;gap:14px}
 .oem-bottle{text-align:center;font:600 18px/1 var(--display)}
-.oem-bottle svg{height:calc(var(--cm) * clamp(14px,1.25vw,18px));width:auto;margin:0 auto 14px;filter:drop-shadow(0 24px 22px rgba(3,22,58,.45))}
+.oem-bottle svg{height:calc(var(--cm) * clamp(16px,1.35vw,20px));width:auto;margin:0 auto 14px;filter:drop-shadow(0 24px 22px rgba(3,22,58,.45))}
 .label-fill,.label-bg,.label-mark,.cap-fill,.label-text{transition:fill .25s}
 .label-fill{fill:var(--label)}
 .label-bg{fill:var(--label-bg)}
@@ -240,7 +240,7 @@ button{cursor:pointer}
 .oem-logo .oem-meta{margin-top:8px;line-height:1.55}
 .label-logo{display:none}
 .has-logo .label-logo{display:inline}
-.has-logo .label-gem,.logo-only .label-text,.logo-only .label-rule{display:none}
+.has-logo .label-gem,.logo-only .label-text{display:none}
 .oem-colors{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);position:relative;max-width:312px;display:grid;grid-template-columns:repeat(7,minmax(0,42px));gap:0 3px}
 /* floated so browsers lay the legend out as an ordinary grid row */
 .oem-colors legend{float:left;grid-column:1/-1}
