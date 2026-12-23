@@ -31,16 +31,54 @@ for (const f of fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsW
   }
 }
 
+// Small PET bottles (300-1000 ml), drawn from their real proportions: `cm` tall and
+// `dia` cm across. To match a different bottle, change the two reference sizes here.
+const BOTTLE_350 = { cm: 16.5, dia: 6.2 };
+const BOTTLE_600 = { cm: 21, dia: 6.8 };
+function smallBottle(ml) {
+  const mix = (a, b, t) => a + (b - a) * t;
+  const n = (v) => +v.toFixed(2);
+  const t = (ml - 350) / 250;
+  const cm = mix(BOTTLE_350.cm, BOTTLE_600.cm, t);
+  const H = n((cm * 44) / mix(BOTTLE_350.dia, BOTTLE_600.dia, t));   // the body is 44 units wide
+  const top = n(H * 0.33);                       // where the shoulder meets the body
+  const labelY = n(top + H * 0.11);
+  const labelH = n(H * 0.35);
+  const end = n(labelY + labelH);
+  return {
+    cm: n(cm), box: `5 0 50 ${H + 1}`, labelY, labelH,
+    glass: `M23 14h14v5c0 7 15 9 15 ${n(top - 19)}V${n(H - 12)}c0 7-5 12-12 12H20c-7 0-12-5-12-12V${top}c0-${n(top - 28)} 15-${n(top - 26)} 15-${n(top - 19)}z`,
+    grooves: [top + H * 0.035, top + H * 0.075, end + H * 0.05, end + H * 0.1].map((y) => `M9 ${n(y)}h42`).join(''),
+    shine: `M14 ${n(top + 5)}V${n(H - 12)}`,
+    bands: `M8.6 ${labelY}h42.8v2.4H8.6zM8.6 ${n(end - 2.4)}h42.8v2.4H8.6z`,
+    // label artwork is laid out around (30, 101); this moves and scales it to fit
+    fit: `translate(30 ${n(labelY + labelH / 2)}) scale(${n(labelH / 47)}) translate(-30 -101)`,
+  };
+}
+
 // The pack-size shelf draws every size to one scale, so each gets a drawing and a
-// height in cm: cups are squat, bottles grow with the cube root of their volume.
+// height in cm: cups are squat, the big bottle grows with the cube root of its volume.
+let bottleSymbols = '';
 for (const s of data.products?.sizes || []) {
   const ml = parseFloat(String(s.volume).replace(/,/g, '')) * (/^l/i.test(s.unit) ? 1000 : 1);
+  if (ml >= 300 && ml <= 1000) {
+    const b = smallBottle(ml);
+    Object.assign(s, { art: `bottle-${ml}`, box: b.box, cm: b.cm });
+    bottleSymbols += `<symbol id="pack-bottle-${ml}" viewBox="${b.box}">` +
+      '<rect x="21" y="0" width="18" height="12" rx="2.5" fill="url(#pk-cap)"/><rect x="20" y="11" width="20" height="3.5" rx="1.5" fill="#0B4FB3"/>' +
+      `<path d="${b.glass}" fill="url(#pk-body)"/><path d="${b.grooves}" stroke="#4FA6DA" stroke-width="1" opacity=".55"/>` +
+      `<rect x="8" y="${b.labelY}" width="44" height="${b.labelH}" fill="#fff"/><rect x="8" y="${b.labelY}" width="44" height="5" fill="#1AB1E7"/>` +
+      `<g transform="${b.fit}"><path d="M25 90h10l4 5-9 10.500L21 95z" fill="#1AB1E7"/><rect x="18" y="112" width="24" height="3" fill="#06263F" opacity=".6"/></g></symbol>`;
+    continue;
+  }
   s.art = ml < 300 ? 'cup' : ml > 6000 ? 'gallon' : 'bottle';
   s.box = { cup: '0 0 70 85', bottle: '0 0 60 170', gallon: '0 0 270 490' }[s.art];
   s.cm = s.art === 'cup' ? 8.5 : s.art === 'gallon' ? 49 : +(2.45 * Math.cbrt(ml)).toFixed(1);
 }
 (data.process?.items || []).forEach((s, i) => { s.n = i + 1; });
-for (const s of data.oem?.bottles || []) s.brand = data.oem['29'].th;
+for (const s of data.oem?.bottles || []) {
+  Object.assign(s, smallBottle(parseFloat(s.volume)), { brand: data.oem['29'].th });
+}
 
 const escapeHTML = (v) =>
   String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -121,7 +159,7 @@ function renderThai(key) {
 
 function render(template, label) {
   const out = versionAssets(template)
-    .replace('{{PACKS}}', () => read('src/packs.svg'))
+    .replace('{{PACKS}}', () => read('src/packs.svg').replace('</defs>', () => `${bottleSymbols}</defs>`))
     .replace(/\{\{a:([\w.]+)\}\}/g, (_, key) => renderAttrs(key))
     .replace(/\{\{th:([\w.]+)\}\}/g, (_, key) => renderThai(key))
     .replace(/\{\{#each ([\w.]+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, listPath, body) => renderEach(listPath, body))

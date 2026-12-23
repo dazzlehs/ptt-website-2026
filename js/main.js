@@ -140,7 +140,7 @@
     $('oem-bottles').classList.toggle('logo-only', alone);
     document.querySelectorAll('.label-logo').forEach(function (im) {
       im.setAttribute('height', alone ? 34 : 19);
-      im.setAttribute('y', alone ? 87.5 : 85.5);
+      im.setAttribute('y', alone ? 84 : 82.5);
     });
     document.querySelectorAll('.label-text').forEach(function (t) {
       t.textContent = name;
@@ -195,6 +195,11 @@
     return Math.max(a, b) / Math.min(a, b);
   }
   function paint(name, value) {
+    if (name === 'label') {
+      studio.classList.toggle('no-band', value === 'none');
+      // without bands the diamond keeps the last colour picked
+      if (value === 'none') value = colours.label || '#1AB1E7';
+    }
     colours[name] = value;
     studio.style.setProperty('--' + name, value);
     var bg = colours['label-bg'], band = colours.label;
@@ -212,7 +217,7 @@
       r.addEventListener('change', function () {
         any.classList.remove('on');
         any.style.removeProperty('--swatch');
-        picker.value = r.value.toLowerCase();
+        if (r.value !== 'none') picker.value = r.value.toLowerCase();
         paint(name, r.value);
       });
       if (r.checked) paint(name, r.value);   // browsers may restore a choice on reload

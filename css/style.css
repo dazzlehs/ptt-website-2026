@@ -221,9 +221,7 @@ button{cursor:pointer}
 .oem-studio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:center;--label:#1AB1E7;--label-bg:#fff;--label-ink:#06263F;--label-mark:var(--label);--cap:#1AB1E7}
 .oem-bottles{display:flex;align-items:flex-end;gap:14px}
 .oem-bottle{text-align:center;font:600 18px/1 var(--display)}
-.oem-bottle svg{width:auto;margin:0 auto 14px;filter:drop-shadow(0 24px 22px rgba(3,22,58,.45))}
-.oem-bottle-s svg{height:clamp(250px,25vw,350px)}
-.oem-bottle-l svg{height:clamp(300px,30vw,420px)}
+.oem-bottle svg{height:calc(var(--cm) * clamp(14px,1.25vw,18px));width:auto;margin:0 auto 14px;filter:drop-shadow(0 24px 22px rgba(3,22,58,.45))}
 .label-fill,.label-bg,.label-mark,.cap-fill,.label-text{transition:fill .25s}
 .label-fill{fill:var(--label)}
 .label-bg{fill:var(--label-bg)}
@@ -243,8 +241,9 @@ button{cursor:pointer}
 .label-logo{display:none}
 .has-logo .label-logo{display:inline}
 .has-logo .label-gem,.logo-only .label-text,.logo-only .label-rule{display:none}
-.oem-colors{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);display:grid;grid-template-columns:repeat(7,minmax(0,42px));gap:0 3px}
-.oem-colors legend{grid-column:1/-1}
+.oem-colors{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);position:relative;max-width:312px;display:grid;grid-template-columns:repeat(7,minmax(0,42px));gap:0 3px}
+/* floated so browsers lay the legend out as an ordinary grid row */
+.oem-colors legend{float:left;grid-column:1/-1}
 .oem-colors input{appearance:none;display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;border:0;padding:0;margin:0;background:none;clip-path:var(--oct);cursor:pointer}
 .oem-colors input::after{content:"";width:80%;height:80%;background:var(--swatch);clip-path:var(--oct)}
 .oem-colors input:checked,.oem-colors .on input{background:#7FD9F7}
@@ -252,6 +251,12 @@ button{cursor:pointer}
 .swatch-any{position:relative;--swatch:conic-gradient(#E5484D,#E0A21B,#46A758,#1AB1E7,#6E56CF,#E5484D)}
 .swatch-any input::-webkit-color-swatch-wrapper{display:none}
 .swatch-any input::-moz-color-swatch{display:none}
+.no-band .label-band{display:none}
+.band-none{position:absolute;z-index:1;top:-9px;right:0;display:flex;align-items:center;gap:7px;padding:9px 0;font-size:15px;line-height:1.6;cursor:pointer}
+.oem-colors .band-none input{width:20px;background:rgba(255,255,255,.3)}
+.oem-colors .band-none input::after{width:70%;height:70%;background:var(--deep)}
+.oem-colors .band-none input:checked{background:#7FD9F7}
+.oem-colors .band-none input:checked::after{background:#fff}
 .oem-colors input:focus-visible{outline:0;background:#fff}
 .oem-meta{font-size:15px;color:var(--ink-2)}
 .oem-gap{margin-top:clamp(56px,6vw,88px)}

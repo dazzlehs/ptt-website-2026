@@ -183,12 +183,10 @@
   ],
   "bottles": [
     {
-      "volume": "350",
-      "height": "s"
+      "volume": "350"
     },
     {
-      "volume": "600",
-      "height": "l"
+      "volume": "600"
     }
   ],
   "costs": [
@@ -490,5 +488,11 @@
     "en": "Cap colour",
     "zh": "瓶盖颜色",
     "ja": "キャップの色"
+  },
+  "37": {
+    "th": "ไม่มีแถบ",
+    "en": "No band",
+    "zh": "无色带",
+    "ja": "帯なし"
   }
 }
