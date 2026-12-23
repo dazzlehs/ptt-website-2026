@@ -134,6 +134,14 @@
   function drawLabel() {
     var input = $('oem-brand');
     var name = input.value.trim() || input.placeholder;
+    // a logo with no typed name takes the whole label
+    var alone = !!logoURL && !input.value.trim();
+    $('oem-bottles').classList.toggle('has-logo', !!logoURL);
+    $('oem-bottles').classList.toggle('logo-only', alone);
+    document.querySelectorAll('.label-logo').forEach(function (im) {
+      im.setAttribute('height', alone ? 34 : 19);
+      im.setAttribute('y', alone ? 87.5 : 85.5);
+    });
     document.querySelectorAll('.label-text').forEach(function (t) {
       t.textContent = name;
       t.setAttribute('font-size', 9);
@@ -142,6 +150,35 @@
     });
   }
   $('oem-brand').addEventListener('input', drawLabel);
+
+  // The visitor's logo replaces the diamond. It is read straight from their
+  // device through an object URL and never uploaded or added to the quote form.
+  var logoInput = $('oem-logo');
+  var logoURL = null;
+  function showLogo(url) {
+    if (logoURL) URL.revokeObjectURL(logoURL);
+    logoURL = url;
+    document.querySelectorAll('.label-logo').forEach(function (im) {
+      if (url) im.setAttribute('href', url);
+      else im.removeAttribute('href');
+    });
+    $('oem-logo-remove').hidden = !url;
+    drawLabel();
+  }
+  logoInput.addEventListener('change', function () {
+    var file = logoInput.files[0];
+    logoInput.value = '';           // so picking the same file again still fires
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var probe = new Image();
+    probe.onload = function () { $('oem-logo-error').hidden = true; showLogo(url); };
+    probe.onerror = function () { URL.revokeObjectURL(url); $('oem-logo-error').hidden = false; };
+    probe.src = url;
+  });
+  $('oem-logo-remove').addEventListener('click', function () {
+    showLogo(null);
+    logoInput.focus();
+  });
   document.querySelectorAll('[name="oem-color"]').forEach(function (r) {
     r.addEventListener('change', function () {
       document.querySelector('.oem-studio').style.setProperty('--label', r.value);

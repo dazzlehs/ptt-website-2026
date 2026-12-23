@@ -369,9 +369,10 @@
                 <path d="M14 54v100" stroke="rgba(255,255,255,.5)" stroke-width="2.4" stroke-linecap="round"></path>
                 <rect x="8.6" y="76" width="42.8" height="50" fill="#fff"></rect>
                 <rect class="label-fill" x="8.6" y="76" width="42.8" height="7"></rect>
-                <path class="label-fill" d="M25.5 89h9l3 4-7.5 8.5-7.5-8.5z"></path>
+                <path class="label-fill label-gem" d="M25.5 89h9l3 4-7.5 8.5-7.5-8.5z"></path>
+                <image class="label-logo" x="12" y="85.5" width="36" height="19"></image>
                 <text class="label-text" x="30" y="113" text-anchor="middle" font-size="6">{{it.brand}}</text>
-                <path class="label-fill" d="M20 119h20v1.6H20z" opacity=".5"></path>
+                <path class="label-fill label-rule" d="M20 119h20v1.6H20z" opacity=".5"></path>
               </svg>
               <span>{{it.volume}} ml</span>
             </div>
@@ -380,6 +381,12 @@
           <div class="oem-controls">
             <label class="oem-name"><span>{{t:oem.28}}</span>
               <input id="oem-brand" type="text" maxlength="16" autocomplete="off" placeholder="{{th:oem.29}}" {{a:oem.29}}></label>
+            <div class="oem-logo">
+              <label class="btn btn-sm btn-quiet"><input id="oem-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/*">{{t:oem.31}}</label>
+              <button class="oem-logo-remove" id="oem-logo-remove" type="button" hidden>{{t:oem.32}}</button>
+              <p class="oem-logo-error" id="oem-logo-error" role="alert" hidden>{{t:oem.34}}</p>
+              <p class="oem-meta">{{t:oem.33}}</p>
+            </div>
             <fieldset class="oem-colors">
               <legend>{{t:oem.30}}</legend>
               <label style="--swatch:#1AB1E7"><input type="radio" name="oem-color" value="#1AB1E7" checked aria-label="ฟ้า / Blue"></label>

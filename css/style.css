@@ -128,7 +128,10 @@ button{cursor:pointer}
 .facts-certs:focus-visible{outline-offset:-8px;outline-color:#fff}
 
 /* ---- about ---- */
-.about-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,5vw,84px);align-items:center}
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(36px,5vw,84px);align-items:center}
+/* sized to its column so each half of the headline stays on one line */
+.about-copy{container-type:inline-size}
+.about-copy .h2{font-size:clamp(24px,8.2cqi,54px)}
 .about-copy .body-lg{margin-top:24px}
 .about-facts{display:grid;gap:20px;margin-top:32px}
 .about-facts dt{font:700 19px/1.4 var(--display)}
@@ -226,6 +229,15 @@ button{cursor:pointer}
 .oem-name>span,.oem-colors legend{display:block;font-weight:600;margin-bottom:8px;padding:0}
 .oem-name input{width:100%;border:0;border-bottom:3px solid #7FD9F7;background:rgba(255,255,255,.12);color:#fff;font:600 21px/1.3 var(--display);padding:13px 14px}
 .oem-name input::placeholder{color:#BBD6F2;opacity:1}
+.oem-logo label{position:relative;cursor:pointer}
+.oem-logo input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.section-deep .oem-logo label:focus-within{box-shadow:inset 0 0 0 4px var(--ink)}
+.oem-logo-remove{background:none;border:0;padding:12px;color:#fff;text-decoration:underline;text-underline-offset:.25em}
+.oem-logo-error{margin-top:10px;background:#FCE9EE;color:var(--ruby-dark);font-weight:600;font-size:15px;line-height:1.5;padding:10px 14px}
+.oem-logo .oem-meta{margin-top:8px;line-height:1.55}
+.label-logo{display:none}
+.has-logo .label-logo{display:inline}
+.has-logo .label-gem,.logo-only .label-text,.logo-only .label-rule{display:none}
 .oem-colors label{display:inline-block;margin-right:3px}
 .oem-colors input{--c:10px;appearance:none;display:grid;place-items:center;width:42px;height:42px;margin:0;clip-path:var(--cut);cursor:pointer}
 .oem-colors input::after{--c:8px;content:"";width:34px;height:34px;background:var(--swatch);clip-path:var(--cut)}
@@ -308,6 +320,7 @@ button{cursor:pointer}
 
 /* ---- contact ---- */
 .contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,5vw,84px);align-items:center}
+.contact .h2{font-size:clamp(31px,3.3vw,46px)}
 .contact-list{display:grid;gap:20px;margin-top:32px}
 .contact-list>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px}
 .contact-list dt{font-weight:600}
@@ -416,6 +429,7 @@ button{cursor:pointer}
   .shelf-name{font-size:15.5px}
   .shelf-pack{font-size:14px;padding-inline:2px}
   .section{padding-block:64px}
+  .h2,.contact .h2{font-size:clamp(26px,7.8vw,31px)}
   .section-flush{padding-top:0}
   .process-step{padding:0 0 30px 58px}
   .process-photo{aspect-ratio:16/9;object-fit:cover;margin-bottom:10px;--c:14px}
