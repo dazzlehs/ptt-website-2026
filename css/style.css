@@ -459,6 +459,7 @@ button{cursor:pointer}
   .area-nav-phone{display:none}
   .hero-copy{padding-top:98px}
   .hero-title,[data-lang] .hero-title{font-size:clamp(34px,10.4vw,46px)}
+  [data-lang="zh"] .hero-title,[data-lang="ja"] .hero-title{font-size:min(calc((100vw - 40px)/10.4),46px)}
   .hero-actions .btn{flex:1 1 auto;padding-inline:20px}
   .facts{--c:18px}
   .facts-list>div{flex:1 1 0;padding:20px 0 18px 18px}
@@ -480,7 +481,11 @@ button{cursor:pointer}
   .shelf-name{font-size:15.5px}
   .shelf-pack{font-size:14px;padding-inline:2px}
   .section{padding-block:64px}
-  .h2,.contact .h2,.side-head .h2{font-size:clamp(26px,7.8vw,31px)}
+  /* Sized from the screen width so headings of up to 15em (h2) or 18em (h3) stay on
+     one line on any phone; longer ones break into even lines, not a stray last word. */
+  .h2,.about-copy .h2,.contact .h2,.side-head .h2{font-size:min(calc((100vw - 40px)/15.6),31px);max-width:none}
+  .h3,.area-h2{font-size:min(calc((100vw - 40px)/19),24px)}
+  .h2,.h3,.h4,.area-h2,.faq-item summary{text-wrap:balance}
   .section-flush{padding-top:0}
   .process-step{padding:0 0 30px 58px}
   .process-photo{aspect-ratio:16/9;object-fit:cover;margin-bottom:10px;--c:14px}
