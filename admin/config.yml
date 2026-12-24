@@ -699,7 +699,7 @@ collections:
             - { name: zh, label: "中文", widget: string, required: true }
             - { name: ja, label: "日本語", widget: string, required: true }
         - name: "02"
-          label: "รับใบเสนอราคา ภายใน 24 ชั่วโมง"
+          label: "รับใบเสนอราคา"
           widget: object
           collapsed: true
           hint: "มีแท็ก HTML อยู่ในข้อความ แก้เฉพาะตัวอักษร อย่าลบแท็ก"
