@@ -83,11 +83,11 @@ function renderEach(listPath, body, lang) {
 
 // HTML is served no-cache but CSS/JS are not, so a browser can pair fresh HTML
 // with a stale stylesheet. Append a content hash to their URLs so every change
-// to css/style.css or js/main.js is a new URL that has to be downloaded.
+// to css/style.css or js/*.js is a new URL that has to be downloaded.
 const assetVersion = (p) => crypto.createHash('sha1').update(read(p)).digest('hex').slice(0, 10);
-const ASSET_VERSIONS = { 'css/style.css': assetVersion('css/style.css'), 'js/main.js': assetVersion('js/main.js') };
+const ASSET_VERSIONS = Object.fromEntries(['css/style.css', 'js/main.js', 'js/counter.js'].map((p) => [p, assetVersion(p)]));
 const versionAssets = (html) =>
-  html.replace(/((?:href|src)="\/?)(css\/style\.css|js\/main\.js)"/g, (_, pre, p) => `${pre}${p}?v=${ASSET_VERSIONS[p]}"`);
+  html.replace(/((?:href|src)="\/?)(css\/style\.css|js\/(?:main|counter)\.js)"/g, (_, pre, p) => `${pre}${p}?v=${ASSET_VERSIONS[p]}"`);
 
 // Tokens: {{t:key}} is the text in the page's language (may hold HTML), {{x:key}}
 // the same escaped for attributes and <option>s, {{th:key}} always the escaped Thai
@@ -297,6 +297,8 @@ for (const dir of ['assets', 'css', 'js', 'admin']) {
 }
 // Browsers and Google ask for /favicon.ico at the site root regardless of <link rel=icon>.
 fs.copyFileSync(path.join(ROOT, 'assets/favicon.ico'), path.join(DIST, 'favicon.ico'));
+// Visitor counter; runs on Plesk only (see the file).
+fs.copyFileSync(path.join(ROOT, 'src/counter.php'), path.join(DIST, 'counter.php'));
 // robots.txt — let every crawler in and point them at the sitemap.
 fs.writeFileSync(
   path.join(DIST, 'robots.txt'),
@@ -321,12 +323,12 @@ fs.writeFileSync(
     `</urlset>\n`
 );
 
-// Cloudflare reads _redirects; .assetsignore keeps it from serving the Apache file.
+// Cloudflare reads _redirects; .assetsignore keeps it from serving the Apache and PHP files.
 fs.writeFileSync(
   path.join(DIST, '_redirects'),
   REDIRECTS.map(([from, to]) => `${from} ${to} 301\n${from}/ ${to} 301\n`).join('')
 );
-fs.writeFileSync(path.join(DIST, '.assetsignore'), '.htaccess\n');
+fs.writeFileSync(path.join(DIST, '.assetsignore'), '.htaccess\ncounter.php\n');
 // Plesk/Apache. Unknown paths get the home page's content with a 404 status, the
 // closest match to wrangler.jsonc's not_found_handling (keeps Google Ads Final URLs
 // with stray paths usable). HTML is revalidated so a new deploy shows immediately.
