@@ -1,0 +1,9 @@
+DirectoryIndex index.html
+ErrorDocument 404 /index.html
+RedirectMatch 301 ^/about-us/?$ https://www.pettubtim.com/#about
+RedirectMatch 301 ^/contact-us/?$ https://www.pettubtim.com/#contact
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
