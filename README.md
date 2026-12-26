@@ -87,10 +87,11 @@ Plesk ดึงไฟล์จาก Git ได้อย่างเดียว
 
 ## หมายเหตุ
 
-- **ตัวนับผู้เข้าชมใน footer** — `js/counter.js` เรียก `src/counter.php` นับเบราว์เซอร์ละ 1 ครั้งต่อวัน
-  ยอดเก็บที่ `visitor-count.txt` เหนือ `httpdocs` บน Plesk (deploy ใหม่ไม่ทำให้ยอดหาย)
-  อยากตั้งยอดเริ่มต้นให้แก้ตัวเลขในไฟล์นั้น ถ้าโฮสต์ไม่ให้เขียนตรงนั้นจะใช้ `httpdocs/.ht-visitor-count` แทน
-  บน Cloudflare และ `npm run serve` ไม่มี PHP ตัวนับจะซ่อนเอง
+- **กล่องสถิติผู้เข้าชมใน footer** (วันนี้ / สัปดาห์นี้ เริ่มวันจันทร์ / เดือนนี้ / ทั้งหมด ตามเวลาไทย) —
+  `js/counter.js` เรียก `src/counter.php` นับเบราว์เซอร์ละ 1 ครั้งต่อวัน ยอดเก็บที่ `visitor-count.json`
+  เหนือ `httpdocs` บน Plesk (deploy ใหม่ไม่ทำให้ยอดหาย) อยากตั้งยอดหรือวันที่เริ่มต้นให้แก้ `total` / `since`
+  ในไฟล์นั้น ถ้าโฮสต์ไม่ให้เขียนตรงนั้นจะใช้ `httpdocs/.ht-visitor-count` แทน
+  บน Cloudflare และ `npm run serve` ไม่มี PHP กล่องจะซ่อนเอง
 - ฟอร์มขอใบเสนอราคาส่งไป Formspree (`https://formspree.io/f/xojgdqeq`) ซึ่ง forward ไป
   info@pettubtim.com — เว็บนี้ไม่มี backend ของตัวเอง
 - ค่าสี ฟอนต์ และรูปทรงมุมตัดอยู่ใน `:root` ด้านบนของ `css/style.css` — สีแดงทับทิม (`--ruby`)

@@ -1,24 +1,45 @@
 <?php
-// Visitor counter behind js/counter.js. GET returns {"count": n}; POST adds one first.
+// Visitor counter behind js/counter.js. GET returns the figures; POST adds a visit first.
 // Plesk only: Cloudflare can't run PHP, and there the footer keeps the counter hidden.
+date_default_timezone_set('Asia/Bangkok');
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-// Kept above httpdocs so a deploy never touches it. If the host doesn't let PHP
-// write there, fall back to a dotfile that Apache refuses to serve (.ht*).
-$file = @fopen(dirname(__DIR__) . '/visitor-count.txt', 'c+') ?: @fopen(__DIR__ . '/.ht-visitor-count', 'c+');
-if (!$file || !flock($file, LOCK_EX)) {
+function fail(): never {
     http_response_code(500);
     exit('{}');
 }
-$count = (int) stream_get_contents($file);
+
+// Kept above httpdocs so a deploy never touches it. If the host doesn't let PHP
+// write there, fall back to a dotfile that Apache refuses to serve (.ht*).
+$file = @fopen(dirname(__DIR__) . '/visitor-count.json', 'c+') ?: @fopen(__DIR__ . '/.ht-visitor-count', 'c+');
+if (!$file || !flock($file, LOCK_EX)) fail();
+
+$today = date('Y-m-d');
+$raw = stream_get_contents($file);
+$data = trim($raw) === '' ? ['since' => $today, 'total' => 0, 'days' => []] : json_decode($raw, true);
+// A typo made while editing the file by hand must not wipe the totals.
+if (!isset($data['since'], $data['total'], $data['days'])) fail();
+
 $sameSite = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $sameSite) {
-    $count++;
-    // The number never gets shorter, so overwriting in place needs no truncate
-    // and the file is never empty, even if the process dies here.
+    $data['total']++;
+    $data['days'][$today] = ($data['days'][$today] ?? 0) + 1;
+    // Only this week and this month are ever added up.
+    $oldest = date('Y-m-d', strtotime('-40 days'));
+    $data['days'] = array_filter($data['days'], fn($day) => $day >= $oldest, ARRAY_FILTER_USE_KEY);
+    $json = json_encode($data, JSON_PRETTY_PRINT);
     rewind($file);
-    fwrite($file, (string) $count);
+    fwrite($file, $json);
+    ftruncate($file, strlen($json));
 }
 fclose($file);
-echo json_encode(['count' => $count]);
+
+$from = fn($first) => array_sum(array_filter($data['days'], fn($day) => $day >= $first, ARRAY_FILTER_USE_KEY));
+echo json_encode([
+    'since' => $data['since'],
+    'today' => $from($today),
+    'week' => $from(date('Y-m-d', strtotime('monday this week'))),
+    'month' => $from(date('Y-m-01')),
+    'total' => $data['total'],
+]);
